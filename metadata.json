@@ -1,0 +1,6 @@
+{
+  "name": "Bhasha — Study Hindi",
+  "description": "A personal, open-to-all website for learning Hindi step by step, starting with the Devanagari script and everyday pronunciation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
