@@ -1,60 +1,50 @@
 import { useState } from 'react';
 import { HeaderNav } from './components/HeaderNav';
-import { HeroSection } from './components/HeroSection';
-import { NAV_ITEMS, NavSectionId } from './data/navigation';
+import { PronunciationChapter } from './components/PronunciationChapter';
+import { UpcomingChapter } from './components/UpcomingChapter';
+import { WelcomeChapter } from './components/WelcomeChapter';
+import { CHAPTERS, ChapterId } from './data/navigation';
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState<NavSectionId>('welcome');
+  const [activeChapter, setActiveChapter] = useState<ChapterId>('welcome');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
 
-  const handleSelectSection = (id: NavSectionId) => {
-    setActiveSection(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const handleSelectChapter = (id: ChapterId, sectionId?: string) => {
+    setActiveChapter(id);
 
-  const speakWelcomeGreeting = () => {
-    const hint = 'Pronounced “na-mas-te” (stress lightly on the second syllable).';
-
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setSpeechNotice(hint);
-      return;
-    }
-
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance('नमस्ते');
-      utterance.lang = 'hi-IN';
-      utterance.rate = 0.85;
-      const voices = window.speechSynthesis.getVoices();
-      const hindiVoice = voices.find((v) => v.lang.toLowerCase().startsWith('hi'));
-      if (hindiVoice) {
-        utterance.voice = hindiVoice;
-      }
-      setSpeechNotice(hint);
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setSpeechNotice(hint);
+    if (sectionId) {
+      window.setTimeout(() => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <HeaderNav
-        activeSection={activeSection}
-        onSelectSection={handleSelectSection}
-        onPrimaryAction={speakWelcomeGreeting}
+        activeChapter={activeChapter}
+        onSelectChapter={handleSelectChapter}
         isDrawerOpen={isDrawerOpen}
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onCloseDrawer={() => setIsDrawerOpen(false)}
       />
 
-      <main className="flex flex-1 items-center">
-        <HeroSection
-          onPrimaryAction={speakWelcomeGreeting}
-          speechNotice={speechNotice}
-          onSpeakGreeting={speakWelcomeGreeting}
-        />
+      <main className="flex-1">
+        {activeChapter === 'welcome' ? (
+          <WelcomeChapter onSelectChapter={handleSelectChapter} />
+        ) : activeChapter === 'pronunciation' ? (
+          <PronunciationChapter onSelectChapter={handleSelectChapter} />
+        ) : (
+          <UpcomingChapter
+            chapterId={activeChapter}
+            onSelectChapter={handleSelectChapter}
+          />
+        )}
       </main>
 
       <footer className="border-t border-slate-200 bg-slate-50">
@@ -64,20 +54,26 @@ export default function App() {
               Bhasha
             </span>
             <span aria-hidden="true">·</span>
-            <span className="font-devanagari">नमस्ते</span>
+            <span className="font-devanagari">हिंदी अध्ययन पुस्तक</span>
             <span aria-hidden="true">·</span>
-            <span>Hindi Study Companion</span>
+            <span>Hindi Study Book</span>
           </div>
 
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-5">
-            {NAV_ITEMS.map((item) => (
+          <nav aria-label="Footer chapter navigation" className="flex flex-wrap items-center gap-5">
+            {CHAPTERS.map((chapter) => (
               <button
-                key={item.id}
+                key={chapter.id}
                 type="button"
-                onClick={() => handleSelectSection(item.id)}
-                className="text-xs font-medium text-slate-600 whitespace-nowrap transition-colors duration-150 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                onClick={() => handleSelectChapter(chapter.id)}
+                className={`text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                  activeChapter === chapter.id
+                    ? 'text-teal-800'
+                    : chapter.status === 'upcoming'
+                      ? 'text-slate-400 hover:text-slate-700'
+                      : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                {item.label}
+                {chapter.navLabel}
               </button>
             ))}
           </nav>
