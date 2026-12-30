@@ -227,6 +227,36 @@ export function WelcomeChapter({ onSelectChapter }: WelcomeChapterProps) {
               </p>
             </div>
           </div>
+        </section>
+
+        {/* Section 03: India & Shared-Origin Map */}
+        <section
+          id="ch1-shared-origins-map"
+          aria-labelledby="ch1-map-heading"
+          className="scroll-mt-20 py-12 sm:py-16"
+        >
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-4">
+              <p className="font-mono text-xs tabular-nums text-slate-400">
+                03.
+              </p>
+              <h2
+                id="ch1-map-heading"
+                className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
+              >
+                India &amp; Shared-Origin Map
+              </h2>
+            </div>
+
+            <div className="max-w-[65ch] text-base leading-relaxed text-slate-700 sm:text-[1.0625rem] lg:col-span-8">
+              <p>
+                Consult this interactive study scheme to explore every Indian
+                state, union territory, and neighboring country that shares the
+                same historical roots—seeing at a glance what languages are
+                spoken and which religions are practiced in each place.
+              </p>
+            </div>
+          </div>
 
           <SharedOriginsScheme />
         </section>

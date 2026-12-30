@@ -67,5 +67,12 @@ export const CHAPTER_SECTIONS: Record<ChapterId, ChapterSectionLink[]> = {
       summary:
         'A brief historical context of how India came to be, before diving into the Hindi language.',
     },
+    {
+      id: 'ch1-shared-origins-map',
+      number: '03.',
+      title: 'India & Shared-Origin Map',
+      summary:
+        'An interactive, printable map of all Indian states, union territories, and neighboring countries coded by language and religion.',
+    },
   ],
 };
