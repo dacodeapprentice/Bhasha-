@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import indiaMap from '@svg-maps/india';
 import { geoMercator, geoPath } from 'd3-geo';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
-import { MessageSquare, Printer, Search, X } from 'lucide-react';
+import { MessageSquare, Printer, RotateCcw, Search, X, ZoomIn, ZoomOut } from 'lucide-react';
 import southAsiaGeoRaw from '../data/southAsiaGeo.json';
 import {
   INDIA_REGION_MAP,
@@ -12,6 +12,8 @@ import {
   ORIGIN_COUNTRY_MAP,
   RELIGIONS,
   ReligionId,
+  SCRIPT_BASES,
+  ScriptId,
   SHARED_ORIGIN_COUNTRIES,
 } from '../data/sharedOrigins';
 
@@ -42,6 +44,7 @@ interface UnifiedLocation {
   kind: 'State' | 'Union Territory' | 'Neighboring Country';
   subtitleMeta: string;
   primaryLanguage: LanguageId;
+  scriptBase: ScriptId;
   primaryLanguages: string;
   secondaryLanguages?: string;
   scriptNote: string;
@@ -102,35 +105,86 @@ const INDIA_PIN_COORDS: Record<string, [number, number]> = {
   wb: [414, 344],
 };
 
-// Proximate spoken language labels placed cleanly inside major Indian language areas
-// within @svg-maps/india local viewBox (0 0 612 696), offset away from religion dot markers.
-const INDIA_LANGUAGE_LABELS: Array<{
+// Progressive label positions for Indian states & UTs within @svg-maps/india viewBox (0 0 612 696).
+// minZoom controls when labels appear so the overview stays crisp and zooming in reveals every detail.
+const INDIA_DETAIL_LABELS: Array<{
   id: string;
-  text: string;
+  shortName: string;
+  langText: string;
   x: number;
   y: number;
   size?: number;
   anchor?: 'start' | 'middle' | 'end';
+  minZoom: number;
 }> = [
-  { id: 'jk', text: 'Kashmiri', x: 164, y: 98, size: 13.5 },
-  { id: 'pb', text: 'Punjabi', x: 138, y: 170, size: 12 },
-  { id: 'rj', text: 'Hindi', x: 112, y: 277, size: 13.5 },
-  { id: 'up', text: 'Hindi', x: 266, y: 267, size: 13.5 },
-  { id: 'mp', text: 'Hindi', x: 210, y: 339, size: 13.5 },
-  { id: 'br', text: 'Hindi', x: 371, y: 299, size: 12.5 },
-  { id: 'gj', text: 'Gujarati', x: 75, y: 338, size: 13 },
-  { id: 'mh', text: 'Marathi', x: 172, y: 455, size: 13.5 },
-  { id: 'ga', text: 'Konkani', x: 109, y: 516, size: 10.5, anchor: 'end' },
-  { id: 'or', text: 'Odia', x: 344, y: 427, size: 13 },
-  { id: 'wb', text: 'Bengali', x: 420, y: 365, size: 12 },
-  { id: 'as', text: 'Assamese', x: 504, y: 252, size: 11 },
-  { id: 'ar', text: 'Nyishi/Adi', x: 552, y: 207, size: 10 },
-  { id: 'tg', text: 'Telugu', x: 237, y: 475, size: 11.5 },
-  { id: 'ap', text: 'Telugu', x: 245, y: 532, size: 12.5 },
-  { id: 'ka', text: 'Kannada', x: 168, y: 540, size: 12.5 },
-  { id: 'tn', text: 'Tamil', x: 215, y: 628, size: 13 },
-  { id: 'kl', text: 'Malayalam', x: 152, y: 635, size: 10.5, anchor: 'end' },
+  // Overview tier (1.0x) — major language areas
+  { id: 'jk', shortName: 'J&K / Ladakh', langText: 'Kashmiri', x: 164, y: 98, size: 13.5, minZoom: 1 },
+  { id: 'pb', shortName: 'Punjab', langText: 'Punjabi', x: 138, y: 170, size: 12, minZoom: 1 },
+  { id: 'rj', shortName: 'Rajasthan', langText: 'Hindi', x: 112, y: 277, size: 13.5, minZoom: 1 },
+  { id: 'up', shortName: 'Uttar Pradesh', langText: 'Hindi', x: 266, y: 267, size: 13.5, minZoom: 1 },
+  { id: 'mp', shortName: 'Madhya Pradesh', langText: 'Hindi', x: 210, y: 339, size: 13.5, minZoom: 1 },
+  { id: 'br', shortName: 'Bihar', langText: 'Hindi', x: 371, y: 299, size: 12.5, minZoom: 1 },
+  { id: 'gj', shortName: 'Gujarat', langText: 'Gujarati', x: 75, y: 338, size: 13, minZoom: 1 },
+  { id: 'mh', shortName: 'Maharashtra', langText: 'Marathi', x: 172, y: 455, size: 13.5, minZoom: 1 },
+  { id: 'ga', shortName: 'Goa', langText: 'Konkani', x: 109, y: 516, size: 10.5, anchor: 'end', minZoom: 1 },
+  { id: 'or', shortName: 'Odisha', langText: 'Odia', x: 344, y: 427, size: 13, minZoom: 1 },
+  { id: 'wb', shortName: 'West Bengal', langText: 'Bengali', x: 420, y: 365, size: 12, minZoom: 1 },
+  { id: 'as', shortName: 'Assam', langText: 'Assamese', x: 504, y: 252, size: 11, minZoom: 1 },
+  { id: 'ar', shortName: 'Arunachal Pradesh', langText: 'Nyishi/Adi', x: 552, y: 207, size: 10, minZoom: 1 },
+  { id: 'tg', shortName: 'Telangana', langText: 'Telugu', x: 237, y: 475, size: 11.5, minZoom: 1 },
+  { id: 'ap', shortName: 'Andhra Pradesh', langText: 'Telugu', x: 245, y: 532, size: 12.5, minZoom: 1 },
+  { id: 'ka', shortName: 'Karnataka', langText: 'Kannada', x: 168, y: 540, size: 12.5, minZoom: 1 },
+  { id: 'tn', shortName: 'Tamil Nadu', langText: 'Tamil', x: 215, y: 628, size: 13, minZoom: 1 },
+  { id: 'kl', shortName: 'Kerala', langText: 'Malayalam', x: 152, y: 635, size: 10.5, anchor: 'end', minZoom: 1 },
+
+  // Regional tier (1.55x+) — smaller states & UTs appear cleanly as you zoom in
+  { id: 'hp', shortName: 'Himachal', langText: 'Hindi', x: 194, y: 120, size: 10.5, minZoom: 1.55 },
+  { id: 'hr', shortName: 'Haryana', langText: 'Hindi', x: 160, y: 210, size: 9.8, minZoom: 1.55 },
+  { id: 'ut', shortName: 'Uttarakhand', langText: 'Hindi', x: 240, y: 162, size: 9.8, minZoom: 1.55 },
+  { id: 'jh', shortName: 'Jharkhand', langText: 'Hindi', x: 363, y: 344, size: 10.5, minZoom: 1.55 },
+  { id: 'ct', shortName: 'Chhattisgarh', langText: 'Hindi', x: 295, y: 405, size: 10.5, minZoom: 1.55 },
+  { id: 'sk', shortName: 'Sikkim', langText: 'Nepali', x: 425, y: 222, size: 9.2, minZoom: 1.55 },
+  { id: 'ml', shortName: 'Meghalaya', langText: 'Khasi', x: 484, y: 296, size: 8.8, minZoom: 1.55 },
+  { id: 'nl', shortName: 'Nagaland', langText: 'Naga', x: 562, y: 271, size: 8.8, anchor: 'start', minZoom: 1.55 },
+  { id: 'mn', shortName: 'Manipur', langText: 'Meitei', x: 554, y: 304, size: 8.8, anchor: 'start', minZoom: 1.55 },
+  { id: 'mz', shortName: 'Mizoram', langText: 'Mizo', x: 528, y: 350, size: 8.8, minZoom: 1.55 },
+  { id: 'tr', shortName: 'Tripura', langText: 'Bengali', x: 484, y: 339, size: 8.5, anchor: 'end', minZoom: 1.55 },
+  { id: 'dl', shortName: 'Delhi', langText: 'Hindi', x: 198, y: 207, size: 8.8, anchor: 'start', minZoom: 1.55 },
+  { id: 'ch', shortName: 'Chandigarh', langText: 'Hindi', x: 191, y: 156, size: 8.2, anchor: 'start', minZoom: 1.85 },
+  { id: 'py', shortName: 'Puducherry', langText: 'Tamil', x: 254, y: 589, size: 8.5, anchor: 'start', minZoom: 1.55 },
+  { id: 'dn', shortName: 'Dadra & NH', langText: 'Gujarati', x: 114, y: 407, size: 8.0, anchor: 'start', minZoom: 1.95 },
+  { id: 'dd', shortName: 'Daman & Diu', langText: 'Gujarati', x: 46, y: 386, size: 8.0, anchor: 'end', minZoom: 1.95 },
+  { id: 'ld', shortName: 'Lakshadweep', langText: 'Malayalam', x: 84, y: 604, size: 8.5, anchor: 'end', minZoom: 1.55 },
+  { id: 'an', shortName: 'Andaman & Nicobar', langText: 'Hindi', x: 530, y: 562, size: 8.5, anchor: 'start', minZoom: 1.55 },
 ];
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4.5;
+const REGIONAL_ZOOM_THRESHOLD = 1.55;
+const CLOSEUP_ZOOM_THRESHOLD = 2.25;
+
+interface MapViewBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const clampViewBox = (next: MapViewBox): MapViewBox => {
+  const w = Math.max(MAP_WIDTH / MAX_ZOOM, Math.min(MAP_WIDTH / MIN_ZOOM, next.w));
+  const h = (w / MAP_WIDTH) * MAP_HEIGHT;
+  const x = Math.max(0, Math.min(MAP_WIDTH - w, next.x));
+  const y = Math.max(0, Math.min(MAP_HEIGHT - h, next.y));
+  return { x, y, w, h };
+};
+
+const getShortReligionStat = (text: string, fallback: string): string => {
+  const first = text.split(',')[0]?.trim() ?? '';
+  if (!first || first.includes(':')) {
+    return fallback;
+  }
+  return first;
+};
 
 // Tiny regions/islands get slightly smaller pins and larger invisible hit targets
 const TINY_INDIA_IDS = new Set(['ch', 'dl', 'dn', 'dd', 'ga', 'py', 'ld', 'an', 'sk']);
@@ -159,6 +213,7 @@ const UNIFIED_LOCATIONS: UnifiedLocation[] = [
     kind: r.kind,
     subtitleMeta: `${r.kind} · Capital: ${r.capital}`,
     primaryLanguage: r.primaryLanguage,
+    scriptBase: r.scriptBase,
     primaryLanguages: r.primaryLanguages,
     secondaryLanguages: r.secondaryLanguages,
     scriptNote: r.scriptNote,
@@ -176,6 +231,7 @@ const UNIFIED_LOCATIONS: UnifiedLocation[] = [
     kind: 'Neighboring Country',
     subtitleMeta: 'Neighboring Country · Shared historic kingdom & origins',
     primaryLanguage: c.primaryLanguage,
+    scriptBase: c.scriptBase,
     primaryLanguages: c.primaryLanguages,
     secondaryLanguages: c.secondaryLanguages,
     scriptNote: c.scriptNote,
@@ -218,6 +274,24 @@ const LEGEND_LANGUAGE_ORDER: LanguageId[] = [
   'dari-pashto',
 ];
 
+const LEGEND_SCRIPT_ORDER: ScriptId[] = [
+  'devanagari',
+  'gujarati',
+  'gurmukhi',
+  'bengali',
+  'odia',
+  'perso-arabic',
+  'telugu',
+  'tamil',
+  'kannada',
+  'malayalam',
+  'sinhala',
+  'thaana',
+  'tibetan',
+  'meitei-mayek',
+  'latin',
+];
+
 const getIndiaLabelPlacement = (
   id: string,
   x: number,
@@ -237,11 +311,29 @@ const getIndiaLabelPlacement = (
 
 export function SharedOriginsScheme() {
   const mapStageRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startView: MapViewBox;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [hoveredOnMap, setHoveredOnMap] = useState(false);
   const [hoveredLangId, setHoveredLangId] = useState<LanguageId | null>(null);
   const [selectedLangId, setSelectedLangId] = useState<LanguageId | null>(null);
+  const [hoveredScriptId, setHoveredScriptId] = useState<ScriptId | null>(null);
+  const [selectedScriptId, setSelectedScriptId] = useState<ScriptId | null>(null);
   const [showHoverBubble, setShowHoverBubble] = useState(true);
+  const [isDragging, setIsDragging] = useState(false);
+  const [viewBox, setViewBox] = useState<MapViewBox>({
+    x: 0,
+    y: 0,
+    w: MAP_WIDTH,
+    h: MAP_HEIGHT,
+  });
   const [pointerPos, setPointerPos] = useState<{
     x: number;
     y: number;
@@ -252,11 +344,79 @@ export function SharedOriginsScheme() {
   const [directoryQuery, setDirectoryQuery] = useState('');
   const [directoryFilter, setDirectoryFilter] = useState<DirectoryFilter>('all');
 
+  const zoom = MAP_WIDTH / viewBox.w;
+  const isRegionalZoom = zoom >= REGIONAL_ZOOM_THRESHOLD;
+  const isCloseupZoom = zoom >= CLOSEUP_ZOOM_THRESHOLD;
+  // Scale down text/pins gently while zooming in so close-ups stay crisp instead of giant
+  const invScale = 1 / Math.pow(zoom, 0.52);
+
   const activeKey = hoveredKey ?? selectedKey;
   const activeLocation = UNIFIED_LOCATION_MAP[activeKey] ?? UNIFIED_LOCATION_MAP['in:up'];
   const activeLangFilter = hoveredLangId ?? selectedLangId;
+  const activeScriptFilter = hoveredScriptId ?? selectedScriptId;
+  const hasActiveLegendFilter = activeLangFilter !== null || activeScriptFilter !== null;
+  const matchesLegendFilter = (langId: LanguageId, scriptId: ScriptId) =>
+    (!activeLangFilter || langId === activeLangFilter) &&
+    (!activeScriptFilter || scriptId === activeScriptFilter);
+
   const hoveredLocation =
-    hoveredOnMap && hoveredKey ? UNIFIED_LOCATION_MAP[hoveredKey] ?? null : null;
+    !isDragging && hoveredOnMap && hoveredKey
+      ? UNIFIED_LOCATION_MAP[hoveredKey] ?? null
+      : null;
+
+  const zoomAround = useCallback((factor: number, fx = 0.5, fy = 0.5) => {
+    setViewBox((prev) => {
+      const minW = MAP_WIDTH / MAX_ZOOM;
+      const maxW = MAP_WIDTH / MIN_ZOOM;
+      const nextW = Math.max(minW, Math.min(maxW, prev.w / factor));
+
+      // Already at min or max zoom — leave the viewport completely untouched
+      if (Math.abs(nextW - prev.w) < 0.001) {
+        return prev;
+      }
+
+      const nextH = (nextW / MAP_WIDTH) * MAP_HEIGHT;
+      const svgX = prev.x + fx * prev.w;
+      const svgY = prev.y + fy * prev.h;
+      return clampViewBox({
+        x: svgX - fx * nextW,
+        y: svgY - fy * nextH,
+        w: nextW,
+        h: nextH,
+      });
+    });
+  }, []);
+
+  const resetZoom = useCallback(() => {
+    setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT });
+  }, []);
+
+  // Non-passive wheel listener so scrolling over the map zooms right at the cursor without scrolling the page
+  useEffect(() => {
+    const el = mapStageRef.current;
+    if (!el) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const fx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const fy = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      const zoomFactor = event.deltaY < 0 ? 1.22 : 1 / 1.22;
+      zoomAround(zoomFactor, fx, fy);
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [zoomAround]);
+
+  const handleSelectFromMap = (key: string) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    setSelectedKey(key);
+  };
 
   const { features, pathGenerator, projection } = useMemo(() => {
     const fc = southAsiaGeoRaw as unknown as FeatureCollection<Geometry, GeoProps>;
@@ -287,8 +447,12 @@ export function SharedOriginsScheme() {
       if (selectedLangId && loc.primaryLanguage !== selectedLangId) {
         return false;
       }
+      if (selectedScriptId && loc.scriptBase !== selectedScriptId) {
+        return false;
+      }
       if (!q) return true;
       const langLabel = LANGUAGES[loc.primaryLanguage].label.toLowerCase();
+      const scriptLabel = SCRIPT_BASES[loc.scriptBase].label.toLowerCase();
       const relLabel = RELIGIONS[loc.majorityReligion].label.toLowerCase();
       return (
         loc.name.toLowerCase().includes(q) ||
@@ -299,10 +463,11 @@ export function SharedOriginsScheme() {
         loc.scriptNote.toLowerCase().includes(q) ||
         loc.religionsPracticed.toLowerCase().includes(q) ||
         langLabel.includes(q) ||
+        scriptLabel.includes(q) ||
         relLabel.includes(q)
       );
     }).sort((a, b) => a.name.localeCompare(b.name));
-  }, [directoryFilter, directoryQuery, selectedLangId]);
+  }, [directoryFilter, directoryQuery, selectedLangId, selectedScriptId]);
 
   const getLanguageColors = (languageId: LanguageId, isActive: boolean) => {
     const meta = LANGUAGES[languageId];
@@ -313,6 +478,7 @@ export function SharedOriginsScheme() {
   };
 
   const activeLang = LANGUAGES[activeLocation.primaryLanguage];
+  const activeScript = SCRIPT_BASES[activeLocation.scriptBase];
   const activeRel = RELIGIONS[activeLocation.majorityReligion];
 
   const stateCount = INDIA_REGIONS.filter((r) => r.kind === 'State').length;
@@ -338,11 +504,11 @@ export function SharedOriginsScheme() {
               India &amp; Shared-Origin Neighbors
             </h3>
             <p className="mt-1.5 max-w-[66ch] text-sm leading-relaxed text-slate-600">
-              Each color marks the specific primary language spoken in that area—such as Hindi,
-              Urdu, Gujarati, Marathi, Konkani, Bengali, Tamil, or Telugu—while the dot marks the
-              religion practiced there. The surrounding countries are included because they once
-              belonged to the same historic kingdoms and empires of the Indian subcontinent before
-              1947.
+              Each color marks the specific language spoken in that area—paired with the writing
+              script/base it uses (for example, <strong>Konkani · Devanagari</strong> or{' '}
+              <strong>Urdu · Perso-Arabic</strong>)—while the dot marks the religion practiced
+              there. Surrounding countries are included because they once belonged to the same
+              historic kingdoms and empires of the Indian subcontinent before 1947.
             </p>
           </div>
 
@@ -379,16 +545,81 @@ export function SharedOriginsScheme() {
         <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-sky-50/40 lg:col-span-7">
           <div
             ref={mapStageRef}
-            className="relative w-full"
-            onMouseMove={(event) => {
+            className={`relative w-full touch-none ${
+              zoom > 1.02
+                ? isDragging
+                  ? 'cursor-grabbing'
+                  : 'cursor-grab'
+                : 'cursor-default'
+            }`}
+            onPointerDown={(event) => {
+              if (event.button !== 0 || zoom <= 1.02) return;
+              suppressClickRef.current = false;
+              dragStateRef.current = {
+                pointerId: event.pointerId,
+                startX: event.clientX,
+                startY: event.clientY,
+                startView: viewBox,
+                moved: false,
+              };
+            }}
+            onPointerMove={(event) => {
+              const rect = mapStageRef.current?.getBoundingClientRect();
+              if (rect) {
+                setPointerPos({
+                  x: event.clientX - rect.left,
+                  y: event.clientY - rect.top,
+                  width: rect.width,
+                  height: rect.height,
+                });
+              }
+
+              const drag = dragStateRef.current;
+              if (!drag || drag.pointerId !== event.pointerId || !rect) return;
+              const dx = event.clientX - drag.startX;
+              const dy = event.clientY - drag.startY;
+              if (!drag.moved && Math.hypot(dx, dy) > 5) {
+                drag.moved = true;
+                setIsDragging(true);
+                event.currentTarget.setPointerCapture?.(event.pointerId);
+              }
+              if (drag.moved) {
+                const svgDx = (dx / rect.width) * drag.startView.w;
+                const svgDy = (dy / rect.height) * drag.startView.h;
+                setViewBox(
+                  clampViewBox({
+                    x: drag.startView.x - svgDx,
+                    y: drag.startView.y - svgDy,
+                    w: drag.startView.w,
+                    h: drag.startView.h,
+                  })
+                );
+              }
+            }}
+            onPointerUp={(event) => {
+              const drag = dragStateRef.current;
+              if (drag && drag.pointerId === event.pointerId) {
+                if (drag.moved) {
+                  suppressClickRef.current = true;
+                }
+                dragStateRef.current = null;
+                setIsDragging(false);
+              }
+            }}
+            onPointerCancel={() => {
+              dragStateRef.current = null;
+              setIsDragging(false);
+            }}
+            onDoubleClick={(event) => {
               const rect = mapStageRef.current?.getBoundingClientRect();
               if (!rect) return;
-              setPointerPos({
-                x: event.clientX - rect.left,
-                y: event.clientY - rect.top,
-                width: rect.width,
-                height: rect.height,
-              });
+              const fx = (event.clientX - rect.left) / rect.width;
+              const fy = (event.clientY - rect.top) / rect.height;
+              if (zoom >= MAX_ZOOM - 0.1) {
+                resetZoom();
+              } else {
+                zoomAround(1.6, fx, fy);
+              }
             }}
             onMouseEnter={() => setHoveredOnMap(true)}
             onMouseLeave={() => {
@@ -397,10 +628,59 @@ export function SharedOriginsScheme() {
               setPointerPos(null);
             }}
           >
+            {/* Compact zoom controls inside top-right corner */}
+            <div className="pointer-events-auto absolute top-2.5 right-2.5 z-10 flex items-center gap-1 rounded-lg border border-slate-200 bg-white/95 p-1 shadow-xs backdrop-blur-xs print:hidden">
+              <button
+                type="button"
+                onClick={() => zoomAround(1 / 1.35)}
+                disabled={zoom <= MIN_ZOOM + 0.01}
+                aria-label="Zoom out"
+                className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-teal-700"
+              >
+                <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={resetZoom}
+                aria-label="Reset map zoom"
+                className="min-w-[42px] rounded px-1.5 py-1 text-[11px] font-medium tabular-nums text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-700"
+              >
+                {zoom.toFixed(1)}×
+              </button>
+              <button
+                type="button"
+                onClick={() => zoomAround(1.35)}
+                disabled={zoom >= MAX_ZOOM - 0.01}
+                aria-label="Zoom in"
+                className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-teal-700"
+              >
+                <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              {zoom > 1.03 && (
+                <button
+                  type="button"
+                  onClick={resetZoom}
+                  aria-label="Reset view"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded border-l border-slate-200 pl-1 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {/* Subtle progressive zoom detail status hint */}
+            <div className="pointer-events-none absolute bottom-2 left-2.5 z-10 rounded bg-white/88 px-2 py-0.5 text-[10.5px] font-medium text-slate-600 backdrop-blur-xs print:hidden">
+              {isCloseupZoom
+                ? 'Close-up: language & religion details · Drag to pan'
+                : isRegionalZoom
+                  ? 'Regional view: all states & UTs labeled · Scroll closer for more'
+                  : 'Scroll on map to zoom in for state & language details'}
+            </div>
+
             <svg
-              viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+              viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}
               role="img"
-              aria-label="Unified interactive map showing all Indian states and union territories inside India's bold outline, together with neighboring countries that once belonged to the same historic kingdoms, color coded by specific spoken language and religion"
+              aria-label="Zoomable interactive map showing all Indian states and union territories inside India's bold outline, together with neighboring countries sharing historic origins, color coded by specific spoken language and religion"
               className="block h-auto w-full select-none"
             >
               {/* Ocean backdrop */}
@@ -440,10 +720,12 @@ export function SharedOriginsScheme() {
 
                     const key = `ct:${isoId}`;
                     const isActive = activeKey === key;
-                    const matchesLang =
-                      !activeLangFilter || country.primaryLanguage === activeLangFilter;
+                    const matchesFilter = matchesLegendFilter(
+                      country.primaryLanguage,
+                      country.scriptBase
+                    );
                     const isHighlighted =
-                      isActive || (activeLangFilter !== null && matchesLang);
+                      isActive || (hasActiveLegendFilter && matchesFilter);
                     const { fill, stroke } = getLanguageColors(
                       country.primaryLanguage,
                       isActive
@@ -451,12 +733,12 @@ export function SharedOriginsScheme() {
 
                     const fillOpacity = isHighlighted
                       ? 1
-                      : activeLangFilter
+                      : hasActiveLegendFilter
                         ? 0.14
                         : 0.24;
                     const strokeOpacity = isHighlighted
                       ? 1
-                      : activeLangFilter
+                      : hasActiveLegendFilter
                         ? 0.2
                         : 0.35;
 
@@ -472,11 +754,11 @@ export function SharedOriginsScheme() {
                         strokeLinejoin="round"
                         tabIndex={0}
                         role="button"
-                        aria-label={`${country.name} (Neighboring country): ${LANGUAGES[country.primaryLanguage].label}, ${RELIGIONS[country.majorityReligion].label} majority`}
+                        aria-label={`${country.name} (Neighboring country): ${LANGUAGES[country.primaryLanguage].label} (${SCRIPT_BASES[country.scriptBase].label}), ${RELIGIONS[country.majorityReligion].label} majority`}
                         onMouseEnter={() => setHoveredKey(key)}
                         onMouseLeave={() => setHoveredKey(null)}
                         onFocus={() => setSelectedKey(key)}
-                        onClick={() => setSelectedKey(key)}
+                        onClick={() => handleSelectFromMap(key)}
                         onKeyDown={(event) => {
                           if (event.key === 'Enter' || event.key === ' ') {
                             event.preventDefault();
@@ -528,8 +810,10 @@ export function SharedOriginsScheme() {
                     if (!region) return null;
                     const key = `in:${loc.id}`;
                     const isActive = activeKey === key;
-                    const matchesLang =
-                      !activeLangFilter || region.primaryLanguage === activeLangFilter;
+                    const matchesFilter = matchesLegendFilter(
+                      region.primaryLanguage,
+                      region.scriptBase
+                    );
                     const { fill, stroke } = getLanguageColors(
                       region.primaryLanguage,
                       isActive
@@ -540,18 +824,18 @@ export function SharedOriginsScheme() {
                         key={key}
                         d={loc.path}
                         fill={fill}
-                        fillOpacity={matchesLang || isActive ? 1 : 0.25}
+                        fillOpacity={matchesFilter || isActive ? 1 : 0.25}
                         stroke={isActive ? '#0F172A' : stroke}
-                        strokeOpacity={matchesLang || isActive ? 1 : 0.35}
+                        strokeOpacity={matchesFilter || isActive ? 1 : 0.35}
                         strokeWidth={isActive ? 2.4 : 0.85}
                         strokeLinejoin="round"
                         tabIndex={0}
                         role="button"
-                        aria-label={`${region.name} (${region.kind}): ${LANGUAGES[region.primaryLanguage].label}, ${region.religionLabel ?? `${RELIGIONS[region.majorityReligion].label} majority`}`}
+                        aria-label={`${region.name} (${region.kind}): ${LANGUAGES[region.primaryLanguage].label} (${SCRIPT_BASES[region.scriptBase].label}), ${region.religionLabel ?? `${RELIGIONS[region.majorityReligion].label} majority`}`}
                         onMouseEnter={() => setHoveredKey(key)}
                         onMouseLeave={() => setHoveredKey(null)}
                         onFocus={() => setSelectedKey(key)}
-                        onClick={() => setSelectedKey(key)}
+                        onClick={() => handleSelectFromMap(key)}
                         onKeyDown={(event) => {
                           if (event.key === 'Enter' || event.key === ' ') {
                             event.preventDefault();
@@ -564,13 +848,26 @@ export function SharedOriginsScheme() {
                   })}
                 </g>
 
-                {/* Proximate spoken language labels placed inside each major language area */}
+                {/* Progressive spoken language & script/base labels based on zoom level */}
                 <g className="pointer-events-none" aria-hidden="true">
-                  {INDIA_LANGUAGE_LABELS.map((lbl) => {
+                  {INDIA_DETAIL_LABELS.filter((lbl) => zoom >= lbl.minZoom).map((lbl) => {
                     const region = INDIA_REGION_MAP[lbl.id];
+                    if (!region) return null;
                     const dimmed =
-                      activeLangFilter !== null &&
-                      region?.primaryLanguage !== activeLangFilter;
+                      hasActiveLegendFilter &&
+                      !matchesLegendFilter(region.primaryLanguage, region.scriptBase);
+                    const scriptMeta = SCRIPT_BASES[region.scriptBase];
+                    const baseSize = (lbl.size ?? 11.5) * invScale;
+                    const relStat = getShortReligionStat(
+                      region.religionsPracticed,
+                      region.religionLabel ?? RELIGIONS[region.majorityReligion].label
+                    );
+                    const langAndScript = `${lbl.langText} · ${scriptMeta.shortLabel}`;
+                    const overviewText =
+                      lbl.id === 'ga'
+                        ? `Konkani · Devanagari`
+                        : lbl.langText;
+
                     return (
                       <text
                         key={`langlbl-${lbl.id}`}
@@ -578,16 +875,42 @@ export function SharedOriginsScheme() {
                         y={lbl.y}
                         textAnchor={lbl.anchor ?? 'middle'}
                         className="fill-slate-900 font-semibold"
-                        fillOpacity={dimmed ? 0.25 : 0.88}
+                        fillOpacity={dimmed ? 0.25 : 0.92}
                         style={{
-                          fontSize: `${lbl.size ?? 12}px`,
+                          fontSize: `${baseSize}px`,
                           paintOrder: 'stroke',
-                          stroke: 'rgba(255,255,255,0.78)',
-                          strokeWidth: 3.2,
+                          stroke: 'rgba(255,255,255,0.86)',
+                          strokeWidth: `${3.0 * invScale}px`,
                           strokeLinejoin: 'round',
                         }}
                       >
-                        {lbl.text}
+                        {isRegionalZoom ? (
+                          <>
+                            <tspan x={lbl.x} className="fill-slate-950 font-semibold">
+                              {lbl.shortName}
+                            </tspan>
+                            <tspan
+                              x={lbl.x}
+                              dy={`${baseSize * 1.15}px`}
+                              className="fill-slate-800 font-medium"
+                              style={{ fontSize: `${baseSize * 0.84}px` }}
+                            >
+                              {langAndScript}
+                            </tspan>
+                            {isCloseupZoom && (
+                              <tspan
+                                x={lbl.x}
+                                dy={`${baseSize * 1.05}px`}
+                                className="fill-slate-700 font-normal"
+                                style={{ fontSize: `${baseSize * 0.76}px` }}
+                              >
+                                {relStat}
+                              </tspan>
+                            )}
+                          </>
+                        ) : (
+                          overviewText
+                        )}
                       </text>
                     );
                   })}
@@ -602,8 +925,10 @@ export function SharedOriginsScheme() {
                     const key = `in:${region.id}`;
                     const isActive = activeKey === key;
                     const isTiny = TINY_INDIA_IDS.has(region.id);
-                    const matchesLang =
-                      !activeLangFilter || region.primaryLanguage === activeLangFilter;
+                    const matchesFilter = matchesLegendFilter(
+                      region.primaryLanguage,
+                      region.scriptBase
+                    );
 
                     return (
                       <g
@@ -611,32 +936,33 @@ export function SharedOriginsScheme() {
                         transform={`translate(${x}, ${y})`}
                         onMouseEnter={() => setHoveredKey(key)}
                         onMouseLeave={() => setHoveredKey(null)}
-                        onClick={() => setSelectedKey(key)}
+                        onClick={() => handleSelectFromMap(key)}
                         className="cursor-pointer"
                       >
-                        {isTiny && <circle r="11" fill="transparent" />}
+                        {isTiny && <circle r={11 * invScale} fill="transparent" />}
                         <circle
                           r={
-                            isActive
+                            (isActive
                               ? isTiny
                                 ? 6.5
                                 : 7.5
                               : isTiny
                                 ? 4.4
-                                : 5.2
+                                : 5.2) * invScale
                           }
                           fill={RELIGIONS[region.majorityReligion].swatchHex}
-                          fillOpacity={matchesLang || isActive ? 1 : 0.25}
+                          fillOpacity={matchesFilter || isActive ? 1 : 0.25}
                           stroke="#FFFFFF"
-                          strokeWidth={isActive ? 2.8 : 1.9}
+                          strokeWidth={(isActive ? 2.8 : 1.9) * invScale}
                         />
                       </g>
                     );
                   })}
                 </g>
 
-                {/* Active Indian state/UT crisp haloed label (hidden while hover bubble shows the same state) */}
+                {/* Active Indian state/UT crisp haloed label (hidden in regional zoom or while hover bubble shows the same state) */}
                 {activeLocation.source === 'india' &&
+                  !isRegionalZoom &&
                   !(showHoverBubble && hoveredLocation && hoveredLocation.key === activeLocation.key) &&
                   INDIA_PIN_COORDS[activeLocation.id] &&
                   (() => {
@@ -670,10 +996,12 @@ export function SharedOriginsScheme() {
                   const [x, y] = projected;
                   const key = `ct:${country.isoId}`;
                   const isActive = activeKey === key;
-                  const matchesLang =
-                    !activeLangFilter || country.primaryLanguage === activeLangFilter;
+                  const matchesFilter = matchesLegendFilter(
+                    country.primaryLanguage,
+                    country.scriptBase
+                  );
                   const isHighlighted =
-                    isActive || (activeLangFilter !== null && matchesLang);
+                    isActive || (hasActiveLegendFilter && matchesFilter);
                   const offset = NEIGHBOR_LABEL_OFFSETS[country.isoId] ?? {
                     dx: 0,
                     dy: -11,
@@ -683,6 +1011,11 @@ export function SharedOriginsScheme() {
                   const langShort =
                     LANGUAGES[country.primaryLanguage].shortLabel ??
                     LANGUAGES[country.primaryLanguage].label;
+                  const relStat = getShortReligionStat(
+                    country.religionsPracticed,
+                    RELIGIONS[country.majorityReligion].label
+                  );
+                  const baseCountryFont = 10 * invScale;
 
                   return (
                     <g
@@ -690,43 +1023,63 @@ export function SharedOriginsScheme() {
                       transform={`translate(${x}, ${y})`}
                       onMouseEnter={() => setHoveredKey(key)}
                       onMouseLeave={() => setHoveredKey(null)}
-                      onClick={() => setSelectedKey(key)}
+                      onClick={() => handleSelectFromMap(key)}
                       className="cursor-pointer"
                     >
-                      <circle r="14" fill="transparent" />
+                      <circle r={14 * invScale} fill="transparent" />
                       <circle
-                        r={isActive ? 6.2 : 4.6}
+                        r={(isActive ? 6.2 : 4.6) * invScale}
                         fill={nodeColor}
-                        fillOpacity={isHighlighted ? 1 : activeLangFilter ? 0.2 : 0.45}
+                        fillOpacity={
+                          isHighlighted ? 1 : hasActiveLegendFilter ? 0.2 : 0.45
+                        }
                         stroke="#FFFFFF"
-                        strokeWidth={isActive ? 2.4 : 1.6}
+                        strokeWidth={(isActive ? 2.4 : 1.6) * invScale}
                       />
                       <text
-                        x={offset.dx}
-                        y={offset.dy}
+                        x={offset.dx * invScale}
+                        y={offset.dy * invScale}
                         textAnchor={offset.anchor}
-                        className={`pointer-events-none text-[10px] ${
+                        className={`pointer-events-none ${
                           isHighlighted
                             ? 'fill-slate-950 font-semibold'
                             : 'fill-slate-500 font-medium'
                         }`}
                         style={{
+                          fontSize: `${baseCountryFont}px`,
                           paintOrder: 'stroke',
                           stroke: 'rgba(255,255,255,0.92)',
-                          strokeWidth: 3.5,
+                          strokeWidth: `${3.5 * invScale}px`,
                           strokeLinejoin: 'round',
                         }}
                       >
-                        <tspan x={offset.dx}>{country.name}</tspan>
+                        <tspan x={offset.dx * invScale}>{country.name}</tspan>
                         <tspan
-                          x={offset.dx}
-                          dy="10.5"
-                          className={`text-[8.8px] ${
+                          x={offset.dx * invScale}
+                          dy={`${baseCountryFont * 1.08}px`}
+                          className={
                             isHighlighted ? 'fill-slate-800' : 'fill-slate-400'
-                          }`}
+                          }
+                          style={{ fontSize: `${baseCountryFont * 0.86}px` }}
                         >
-                          {langShort}
+                          {isRegionalZoom
+                            ? `${langShort} · ${SCRIPT_BASES[country.scriptBase].shortLabel}`
+                            : langShort}
                         </tspan>
+                        {isCloseupZoom && (
+                          <tspan
+                            x={offset.dx * invScale}
+                            dy={`${baseCountryFont * 1.0}px`}
+                            className={
+                              isHighlighted
+                                ? 'fill-slate-700 font-normal'
+                                : 'fill-slate-400 font-normal'
+                            }
+                            style={{ fontSize: `${baseCountryFont * 0.78}px` }}
+                          >
+                            {relStat}
+                          </tspan>
+                        )}
                       </text>
                     </g>
                   );
@@ -742,12 +1095,13 @@ export function SharedOriginsScheme() {
                 const flipLeft = pointerPos.x > pointerPos.width - 245;
                 const flipUp = pointerPos.y > pointerPos.height - 135;
                 const bubbleLang = LANGUAGES[hoveredLocation.primaryLanguage];
+                const bubbleScript = SCRIPT_BASES[hoveredLocation.scriptBase];
                 const bubbleRel = RELIGIONS[hoveredLocation.majorityReligion];
 
                 return (
                   <div
                     role="tooltip"
-                    className="pointer-events-none absolute z-20 w-[224px] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-md backdrop-blur-xs print:hidden"
+                    className="pointer-events-none absolute z-20 w-[236px] rounded-xl border border-slate-200 bg-white/95 p-3 shadow-md backdrop-blur-xs print:hidden"
                     style={{
                       left: `${flipLeft ? pointerPos.x - 14 : pointerPos.x + 14}px`,
                       top: `${flipUp ? pointerPos.y - 14 : pointerPos.y + 14}px`,
@@ -777,11 +1131,13 @@ export function SharedOriginsScheme() {
                           }}
                         />
                         <p className="line-clamp-2 leading-snug">
-                          <span className="font-medium text-slate-900">
+                          <span className="font-semibold text-slate-900">
                             {bubbleLang.label}
                           </span>
                           {' · '}
-                          {hoveredLocation.primaryLanguages}
+                          <span className={`font-medium ${bubbleScript.textClass}`}>
+                            {bubbleScript.shortLabel}
+                          </span>
                         </p>
                       </div>
 
@@ -831,9 +1187,10 @@ export function SharedOriginsScheme() {
                         type="button"
                         onMouseEnter={() => setHoveredLangId(id)}
                         onMouseLeave={() => setHoveredLangId(null)}
-                        onClick={() =>
-                          setSelectedLangId((prev) => (prev === id ? null : id))
-                        }
+                        onClick={() => {
+                          setSelectedScriptId(null);
+                          setSelectedLangId((prev) => (prev === id ? null : id));
+                        }}
                         aria-pressed={isSelected}
                         className={`flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left text-[11px] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-teal-700 ${
                           isSelected
@@ -852,6 +1209,60 @@ export function SharedOriginsScheme() {
                           }}
                         />
                         <span className="truncate">{meta.shortLabel ?? meta.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <div className="border-t border-slate-100 pt-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-[11px] font-semibold text-slate-500">
+                  Writing script / base (hover or click to highlight shared roots — e.g. Devanagari)
+                </p>
+                {selectedScriptId && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedScriptId(null)}
+                    className="text-[11px] font-medium text-teal-800 hover:underline focus-visible:outline-2 focus-visible:outline-teal-700 print:hidden"
+                  >
+                    Show all scripts
+                  </button>
+                )}
+              </div>
+              <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-3 md:grid-cols-4">
+                {LEGEND_SCRIPT_ORDER.map((id) => {
+                  const meta = SCRIPT_BASES[id];
+                  const isSelected = selectedScriptId === id;
+                  const isDimmed =
+                    activeScriptFilter !== null && activeScriptFilter !== id;
+
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        onMouseEnter={() => setHoveredScriptId(id)}
+                        onMouseLeave={() => setHoveredScriptId(null)}
+                        onClick={() => {
+                          setSelectedLangId(null);
+                          setSelectedScriptId((prev) => (prev === id ? null : id));
+                        }}
+                        aria-pressed={isSelected}
+                        className={`flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left text-[11px] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-teal-700 ${
+                          isSelected
+                            ? 'bg-slate-900 font-medium text-white'
+                            : isDimmed
+                              ? 'text-slate-400 hover:text-slate-700'
+                              : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="h-2.5 w-2.5 shrink-0 rotate-45 rounded-[1px]"
+                          style={{ backgroundColor: meta.swatchHex }}
+                        />
+                        <span className="truncate">{meta.shortLabel}</span>
                       </button>
                     </li>
                   );
@@ -949,10 +1360,24 @@ export function SharedOriginsScheme() {
                   {activeLocation.secondaryLanguages}
                 </p>
               )}
-              <p className="text-xs text-slate-500">
-                <span className="font-medium text-slate-700">Script:</span>{' '}
-                {activeLocation.scriptNote}
-              </p>
+
+              <div className="mt-2 rounded-lg bg-white/80 p-2.5 border border-slate-200/80 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-slate-900">
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 shrink-0 rotate-45 rounded-[1px]"
+                    style={{ backgroundColor: activeScript.swatchHex }}
+                  />
+                  <span>Writing script / base</span>
+                  <span aria-hidden="true" className="text-slate-300">
+                    ·
+                  </span>
+                  <span className={activeScript.textClass}>{activeScript.label}</span>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  {activeLocation.scriptNote}
+                </p>
+              </div>
             </div>
 
             {/* Religions Block */}
@@ -976,7 +1401,7 @@ export function SharedOriginsScheme() {
           </div>
 
           <p className="text-xs text-slate-500 print:hidden">
-            Tip: Click any language in the legend to highlight every area where it is spoken.
+            Tip: Click any language or writing script in the legend to highlight every area that shares it.
           </p>
         </div>
       </div>
@@ -1021,7 +1446,7 @@ export function SharedOriginsScheme() {
               type="text"
               value={directoryQuery}
               onChange={(e) => setDirectoryQuery(e.target.value)}
-              placeholder="Filter location, language, religion..."
+              placeholder="Filter location, language, script, religion..."
               aria-label="Filter Indian states, union territories, and neighboring countries"
               className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-8 pl-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
             />
@@ -1083,7 +1508,10 @@ export function SharedOriginsScheme() {
           </div>
         ) : (
           <p className="mt-4 rounded-lg border border-dashed border-slate-200 py-6 text-center text-xs text-slate-500">
-            No locations match &ldquo;{directoryQuery}&rdquo;{selectedLangId ? ` for ${LANGUAGES[selectedLangId].label}` : ''}.
+            No locations match
+            {directoryQuery ? ` \u201C${directoryQuery}\u201D` : ''}
+            {selectedLangId ? ` for ${LANGUAGES[selectedLangId].label}` : ''}
+            {selectedScriptId ? ` in ${SCRIPT_BASES[selectedScriptId].label} script` : ''}.
           </p>
         )}
       </div>
@@ -1095,8 +1523,8 @@ export function SharedOriginsScheme() {
             <tr className="border-b border-slate-300 text-slate-600">
               <th className="py-1.5 pr-3 font-semibold">Location</th>
               <th className="py-1.5 pr-3 font-semibold">Type</th>
-              <th className="py-1.5 pr-3 font-semibold">Primary Language</th>
-              <th className="py-1.5 pr-3 font-semibold">Languages</th>
+              <th className="py-1.5 pr-3 font-semibold">Spoken Language</th>
+              <th className="py-1.5 pr-3 font-semibold">Script / Base</th>
               <th className="py-1.5 font-semibold">Religions</th>
             </tr>
           </thead>
@@ -1110,7 +1538,9 @@ export function SharedOriginsScheme() {
                 <td className="py-1 pr-3 text-slate-700">
                   {LANGUAGES[loc.primaryLanguage].label}
                 </td>
-                <td className="py-1 pr-3 text-slate-700">{loc.primaryLanguages}</td>
+                <td className="py-1 pr-3 text-slate-700">
+                  {SCRIPT_BASES[loc.scriptBase].label}
+                </td>
                 <td className="py-1 text-slate-700">{loc.religionsPracticed}</td>
               </tr>
             ))}

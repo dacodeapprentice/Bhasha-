@@ -24,6 +24,155 @@ export type LanguageId =
   | 'dzongkha'
   | 'dari-pashto';
 
+export type ScriptId =
+  | 'devanagari'
+  | 'gujarati'
+  | 'gurmukhi'
+  | 'bengali'
+  | 'odia'
+  | 'perso-arabic'
+  | 'telugu'
+  | 'tamil'
+  | 'kannada'
+  | 'malayalam'
+  | 'sinhala'
+  | 'thaana'
+  | 'tibetan'
+  | 'meitei-mayek'
+  | 'latin';
+
+export interface ScriptBaseMeta {
+  id: ScriptId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  swatchHex: string;
+  textClass: string;
+}
+
+export const SCRIPT_BASES: Record<ScriptId, ScriptBaseMeta> = {
+  devanagari: {
+    id: 'devanagari',
+    label: 'Devanagari',
+    shortLabel: 'Devanagari',
+    description: 'Same script as Hindi — learning Hindi lets you read Marathi, Konkani, and Nepali too.',
+    swatchHex: '#0F766E',
+    textClass: 'text-teal-800',
+  },
+  gujarati: {
+    id: 'gujarati',
+    label: 'Gujarati script',
+    shortLabel: 'Gujarati',
+    description: 'Closely related to Devanagari, written without the continuous top bar.',
+    swatchHex: '#D97706',
+    textClass: 'text-amber-800',
+  },
+  gurmukhi: {
+    id: 'gurmukhi',
+    label: 'Gurmukhi',
+    shortLabel: 'Gurmukhi',
+    description: 'Standard script for Punjabi in India, descended from ancient Brahmi roots.',
+    swatchHex: '#B91C1C',
+    textClass: 'text-red-800',
+  },
+  bengali: {
+    id: 'bengali',
+    label: 'Bengali-Assamese',
+    shortLabel: 'Bengali',
+    description: 'Shared eastern script linking Bengali and Assamese.',
+    swatchHex: '#0E7490',
+    textClass: 'text-cyan-800',
+  },
+  odia: {
+    id: 'odia',
+    label: 'Odia script',
+    shortLabel: 'Odia',
+    description: 'Rounded eastern script shaped historically for writing on palm leaves.',
+    swatchHex: '#EA580C',
+    textClass: 'text-orange-800',
+  },
+  'perso-arabic': {
+    id: 'perso-arabic',
+    label: 'Perso-Arabic',
+    shortLabel: 'Perso-Arabic',
+    description: 'Right-to-left script used for Urdu, Dari, Pashto, and Kashmiri.',
+    swatchHex: '#047857',
+    textClass: 'text-emerald-800',
+  },
+  telugu: {
+    id: 'telugu',
+    label: 'Telugu script',
+    shortLabel: 'Telugu',
+    description: 'Rounded southern script descended from ancient Brahmi writing.',
+    swatchHex: '#6D28D9',
+    textClass: 'text-violet-800',
+  },
+  tamil: {
+    id: 'tamil',
+    label: 'Tamil script',
+    shortLabel: 'Tamil',
+    description: 'Ancient classical southern script with distinct angular-curved letters.',
+    swatchHex: '#7E22CE',
+    textClass: 'text-purple-800',
+  },
+  kannada: {
+    id: 'kannada',
+    label: 'Kannada script',
+    shortLabel: 'Kannada',
+    description: 'Southern script closely paired historically with Telugu.',
+    swatchHex: '#A21CAF',
+    textClass: 'text-fuchsia-800',
+  },
+  malayalam: {
+    id: 'malayalam',
+    label: 'Malayalam script',
+    shortLabel: 'Malayalam',
+    description: 'Flowing southern script descended from Grantha and Brahmi.',
+    swatchHex: '#BE123C',
+    textClass: 'text-rose-800',
+  },
+  sinhala: {
+    id: 'sinhala',
+    label: 'Sinhala script',
+    shortLabel: 'Sinhala',
+    description: 'Circular island script derived from ancient Brahmi roots.',
+    swatchHex: '#9A3412',
+    textClass: 'text-orange-900',
+  },
+  thaana: {
+    id: 'thaana',
+    label: 'Thaana',
+    shortLabel: 'Thaana',
+    description: 'Right-to-left script unique to Dhivehi in the Maldives (and Mahl on Minicoy).',
+    swatchHex: '#155E75',
+    textClass: 'text-cyan-900',
+  },
+  tibetan: {
+    id: 'tibetan',
+    label: 'Tibetan script',
+    shortLabel: 'Tibetan',
+    description: 'Himalayan script derived from ancient Indian Gupta script, used for Dzongkha.',
+    swatchHex: '#1D4ED8',
+    textClass: 'text-blue-800',
+  },
+  'meitei-mayek': {
+    id: 'meitei-mayek',
+    label: 'Meitei Mayek',
+    shortLabel: 'Meitei Mayek',
+    description: 'Revived indigenous script for Meitei (Manipuri).',
+    swatchHex: '#E11D48',
+    textClass: 'text-rose-700',
+  },
+  latin: {
+    id: 'latin',
+    label: 'Latin script',
+    shortLabel: 'Latin',
+    description: 'Widely used for northeastern languages and English administration.',
+    swatchHex: '#475569',
+    textClass: 'text-slate-700',
+  },
+};
+
 export type ReligionId =
   | 'hinduism'
   | 'islam'
@@ -355,6 +504,7 @@ export interface IndiaRegion {
   kind: 'State' | 'Union Territory';
   capital: string;
   primaryLanguage: LanguageId;
+  scriptBase: ScriptId;
   primaryLanguages: string;
   secondaryLanguages?: string;
   scriptNote: string;
@@ -372,6 +522,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Amaravati',
     primaryLanguage: 'telugu',
+    scriptBase: 'telugu',
     primaryLanguages: 'Telugu (official)',
     secondaryLanguages: 'Urdu is also widely spoken in parts of the state; Hindi is taught as a link language.',
     scriptNote: 'Telugu script (rounded Brahmi-derived script).',
@@ -386,6 +537,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Itanagar',
     primaryLanguage: 'nyishi-adi',
+    scriptBase: 'latin',
     primaryLanguages: 'Nyishi, Adi, Galo, Apatani, Monpa, English (official), Hindi',
     secondaryLanguages: 'Over 25 indigenous languages; Hindi is widely used as a shared spoken bridge across valleys.',
     scriptNote: 'Latin script (English) and Devanagari for Hindi.',
@@ -401,6 +553,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Dispur',
     primaryLanguage: 'assamese',
+    scriptBase: 'bengali',
     primaryLanguages: 'Assamese (official), Bodo, Bengali',
     secondaryLanguages: 'Bodo and Karbi are also spoken across regional communities.',
     scriptNote: 'Assamese script (closely related to Bengali script).',
@@ -415,6 +568,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Patna',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi & Urdu (official); Bhojpuri, Maithili, Magahi',
     scriptNote: 'Devanagari (Hindi, Maithili, Bhojpuri) and Perso-Arabic (Urdu).',
     majorityReligion: 'hinduism',
@@ -428,6 +582,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Raipur',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi & Chhattisgarhi (official)',
     secondaryLanguages: 'Gondi and Halbi are also spoken among tribal communities.',
     scriptNote: 'Devanagari script.',
@@ -442,6 +597,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Panaji',
     primaryLanguage: 'konkani',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Konkani (official); Marathi, English, Hindi',
     scriptNote: 'Devanagari script for official Konkani and Marathi.',
     majorityReligion: 'hinduism',
@@ -455,6 +611,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Gandhinagar',
     primaryLanguage: 'gujarati',
+    scriptBase: 'gujarati',
     primaryLanguages: 'Gujarati (official); Hindi, English',
     scriptNote: 'Gujarati script (closely related to Devanagari without the continuous top bar).',
     majorityReligion: 'hinduism',
@@ -468,6 +625,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Chandigarh',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi (official); Haryanvi, Punjabi',
     scriptNote: 'Devanagari script (and Gurmukhi for Punjabi).',
     majorityReligion: 'hinduism',
@@ -481,6 +639,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Shimla',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi (official); Pahari (Kangri, Mandeali, Kulluvi)',
     secondaryLanguages: 'Tibetan and Kinnauri are spoken in the high Himalayan valleys.',
     scriptNote: 'Devanagari script.',
@@ -495,6 +654,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Ranchi',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi (official); Santali, Nagpuri, Khortha, Mundari, Urdu',
     secondaryLanguages: 'Santali, Mundari, and Kurukh thrive alongside Hindi across plateau communities.',
     scriptNote: 'Devanagari for Hindi and Ol Chiki script for Santali.',
@@ -509,6 +669,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Bengaluru',
     primaryLanguage: 'kannada',
+    scriptBase: 'kannada',
     primaryLanguages: 'Kannada (official); Tulu, Konkani, Urdu, Telugu, Tamil',
     scriptNote: 'Kannada script (rounded Brahmi-derived script).',
     majorityReligion: 'hinduism',
@@ -522,6 +683,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Thiruvananthapuram',
     primaryLanguage: 'malayalam',
+    scriptBase: 'malayalam',
     primaryLanguages: 'Malayalam (official); English, Tamil, Tulu',
     scriptNote: 'Malayalam script (descended from ancient Grantha/Brahmi scripts).',
     majorityReligion: 'hinduism',
@@ -535,6 +697,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Bhopal',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi (official); Malwi, Bundeli, Bagheli, Bhili',
     scriptNote: 'Devanagari script.',
     majorityReligion: 'hinduism',
@@ -548,6 +711,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Mumbai',
     primaryLanguage: 'marathi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Marathi (official); Hindi, Urdu, Gujarati, Konkani',
     scriptNote: 'Devanagari script (same script as Hindi, making Marathi words readable right away!).',
     majorityReligion: 'hinduism',
@@ -561,6 +725,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Imphal',
     primaryLanguage: 'meitei',
+    scriptBase: 'meitei-mayek',
     primaryLanguages: 'Meitei / Manipuri (official); Tangkhul, Thadou, English',
     scriptNote: 'Meitei Mayek script and Bengali script.',
     majorityReligion: 'hinduism',
@@ -575,6 +740,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Shillong',
     primaryLanguage: 'khasi',
+    scriptBase: 'latin',
     primaryLanguages: 'Khasi, Garo, Pnar, English (official)',
     scriptNote: 'Latin script for Khasi, Garo, and English.',
     majorityReligion: 'christianity',
@@ -588,6 +754,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Aizawl',
     primaryLanguage: 'mizo',
+    scriptBase: 'latin',
     primaryLanguages: 'Mizo & English (official)',
     scriptNote: 'Latin script for Mizo.',
     majorityReligion: 'christianity',
@@ -601,6 +768,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Kohima',
     primaryLanguage: 'nagamese',
+    scriptBase: 'latin',
     primaryLanguages: 'Nagamese, Ao, Angami, Konyak, Sumi, English (official)',
     secondaryLanguages: 'Nagamese creole serves as a shared spoken bridge across many Naga communities.',
     scriptNote: 'Latin script.',
@@ -615,6 +783,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Bhubaneswar',
     primaryLanguage: 'odia',
+    scriptBase: 'odia',
     primaryLanguages: 'Odia (official); Santali, Kui, Hindi',
     scriptNote: 'Odia script (rounded shapes historically suited for writing on palm leaves).',
     majorityReligion: 'hinduism',
@@ -628,6 +797,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Chandigarh',
     primaryLanguage: 'punjabi',
+    scriptBase: 'gurmukhi',
     primaryLanguages: 'Punjabi (official); Hindi',
     scriptNote: 'Gurmukhi script in India (Shahmukhi script is used across the border in Pakistan).',
     majorityReligion: 'sikhism',
@@ -641,6 +811,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Jaipur',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi (official); Marwari, Mewari, Dhundhari, Rajasthani',
     scriptNote: 'Devanagari script.',
     majorityReligion: 'hinduism',
@@ -654,6 +825,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Gangtok',
     primaryLanguage: 'nepali',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Nepali (widely spoken), English, Sikkimese (Bhutia), Lepcha',
     scriptNote: 'Devanagari (Nepali), Tibetan (Bhutia), and Lepcha scripts.',
     majorityReligion: 'hinduism',
@@ -667,6 +839,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Chennai',
     primaryLanguage: 'tamil',
+    scriptBase: 'tamil',
     primaryLanguages: 'Tamil (official); English',
     scriptNote: 'Tamil script — one of the world’s oldest surviving classical literary languages.',
     majorityReligion: 'hinduism',
@@ -680,6 +853,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Hyderabad',
     primaryLanguage: 'telugu',
+    scriptBase: 'telugu',
     primaryLanguages: 'Telugu & Urdu (official); Hindi, English',
     scriptNote: 'Telugu script and Perso-Arabic script (Urdu).',
     majorityReligion: 'hinduism',
@@ -693,6 +867,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Agartala',
     primaryLanguage: 'bengali',
+    scriptBase: 'bengali',
     primaryLanguages: 'Bengali, Kokborok, & English (official)',
     scriptNote: 'Bengali script and Latin script.',
     majorityReligion: 'hinduism',
@@ -706,6 +881,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Lucknow',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi & Urdu (official); Awadhi, Braj, Bhojpuri',
     scriptNote: 'Devanagari (Hindi) and Perso-Arabic (Urdu).',
     majorityReligion: 'hinduism',
@@ -719,6 +895,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Dehradun',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi & Sanskrit (official); Garhwali, Kumaoni',
     scriptNote: 'Devanagari script.',
     majorityReligion: 'hinduism',
@@ -732,6 +909,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'State',
     capital: 'Kolkata',
     primaryLanguage: 'bengali',
+    scriptBase: 'bengali',
     primaryLanguages: 'Bengali (official); English, Hindi, Nepali, Santali',
     scriptNote: 'Bengali script (shared directly with Bangladesh).',
     majorityReligion: 'hinduism',
@@ -745,6 +923,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'Union Territory',
     capital: 'Sri Vijaya Puram (Port Blair)',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi & English (official); Bengali, Tamil, Telugu, Nicobarese',
     scriptNote: 'Devanagari, Bengali, Tamil, and Latin scripts.',
     majorityReligion: 'hinduism',
@@ -758,6 +937,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'Union Territory',
     capital: 'Chandigarh',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi, Punjabi, English (official)',
     scriptNote: 'Devanagari (Hindi), Gurmukhi (Punjabi), and Latin.',
     majorityReligion: 'hinduism',
@@ -771,6 +951,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'Union Territory',
     capital: 'Daman (joint UT)',
     primaryLanguage: 'gujarati',
+    scriptBase: 'gujarati',
     primaryLanguages: 'Gujarati, Hindi, Marathi, English',
     scriptNote: 'Gujarati and Devanagari scripts.',
     majorityReligion: 'hinduism',
@@ -784,6 +965,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'Union Territory',
     capital: 'Daman (joint UT)',
     primaryLanguage: 'gujarati',
+    scriptBase: 'gujarati',
     primaryLanguages: 'Gujarati, Hindi, English',
     scriptNote: 'Gujarati and Devanagari scripts.',
     majorityReligion: 'hinduism',
@@ -797,6 +979,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'Union Territory',
     capital: 'New Delhi',
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi & English (official); Punjabi, Urdu',
     scriptNote: 'Devanagari (Hindi), Gurmukhi (Punjabi), and Perso-Arabic (Urdu).',
     majorityReligion: 'hinduism',
@@ -810,6 +993,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'Union Territory',
     capital: 'Srinagar / Jammu (Leh in Ladakh)',
     primaryLanguage: 'kashmiri',
+    scriptBase: 'perso-arabic',
     primaryLanguages: 'Kashmiri, Dogri, Urdu, Hindi, English (Ladakhi in Ladakh)',
     secondaryLanguages: 'Urdu is an official administrative link alongside Kashmiri, Dogri, and Ladakhi.',
     scriptNote: 'Devanagari (Dogri, Hindi), Perso-Arabic (Kashmiri, Urdu), and Tibetan (Ladakhi).',
@@ -825,6 +1009,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'Union Territory',
     capital: 'Kavaratti',
     primaryLanguage: 'malayalam',
+    scriptBase: 'malayalam',
     primaryLanguages: 'Malayalam & English (official); Mahl (on Minicoy)',
     secondaryLanguages: 'Mahl (spoken on Minicoy Island) is closely related to Dhivehi in the Maldives.',
     scriptNote: 'Malayalam script and Thaana script (Mahl).',
@@ -839,6 +1024,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     kind: 'Union Territory',
     capital: 'Puducherry',
     primaryLanguage: 'tamil',
+    scriptBase: 'tamil',
     primaryLanguages: 'Tamil, Telugu, Malayalam, English (and French historically)',
     scriptNote: 'Tamil, Telugu, Malayalam, and Latin scripts.',
     majorityReligion: 'hinduism',
@@ -858,6 +1044,7 @@ export interface OriginCountry {
   coordinates: [number, number]; // [lon, lat]
   labelOffset?: [number, number];
   primaryLanguage: LanguageId;
+  scriptBase: ScriptId;
   primaryLanguages: string;
   scriptNote: string;
   secondaryLanguages?: string;
@@ -873,6 +1060,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     hindiName: 'भारत',
     coordinates: [79.0, 21.8],
     primaryLanguage: 'hindi',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Hindi & English (official); 22 scheduled languages across states',
     scriptNote: 'Devanagari (Hindi, Marathi, Sanskrit) alongside 10+ regional scripts.',
     majorityReligion: 'hinduism',
@@ -886,6 +1074,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     hindiName: 'पाकिस्तान',
     coordinates: [69.4, 30.2],
     primaryLanguage: 'urdu',
+    scriptBase: 'perso-arabic',
     primaryLanguages: 'Urdu (national), Punjabi, Sindhi, Pashto, Balochi',
     scriptNote: 'Perso-Arabic (Nastaliq) script — spoken Urdu and Hindi share the same Hindustani core.',
     majorityReligion: 'islam',
@@ -900,6 +1089,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     coordinates: [90.3, 23.8],
     labelOffset: [16, 12],
     primaryLanguage: 'bengali',
+    scriptBase: 'bengali',
     primaryLanguages: 'Bengali (Bangla)',
     scriptNote: 'Bengali script — shared directly with West Bengal in eastern India.',
     majorityReligion: 'islam',
@@ -914,6 +1104,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     coordinates: [84.1, 28.4],
     labelOffset: [0, -14],
     primaryLanguage: 'nepali',
+    scriptBase: 'devanagari',
     primaryLanguages: 'Nepali, Maithili, Bhojpuri, Tharu, Tamang',
     scriptNote: 'Uses the exact same Devanagari script as Hindi—reading one helps you read the other.',
     majorityReligion: 'hinduism',
@@ -928,6 +1119,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     coordinates: [90.5, 27.45],
     labelOffset: [18, -10],
     primaryLanguage: 'dzongkha',
+    scriptBase: 'tibetan',
     primaryLanguages: 'Dzongkha (national); Nepali spoken in the south',
     scriptNote: 'Tibetan-derived script, alongside Devanagari for Nepali communities.',
     majorityReligion: 'buddhism',
@@ -942,6 +1134,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     coordinates: [80.7, 7.6],
     labelOffset: [22, 6],
     primaryLanguage: 'sinhala',
+    scriptBase: 'sinhala',
     primaryLanguages: 'Sinhala & Tamil (official), English',
     secondaryLanguages: 'Tamil is shared directly with Tamil Nadu across the Palk Strait.',
     scriptNote: 'Sinhala script and Tamil script.',
@@ -957,6 +1150,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     coordinates: [73.2, 3.3],
     labelOffset: [-12, 3],
     primaryLanguage: 'dhivehi',
+    scriptBase: 'thaana',
     primaryLanguages: 'Dhivehi (Maldivian)',
     scriptNote: 'Thaana script — spoken Dhivehi is closely related to Sinhala and Mahl (Minicoy).',
     majorityReligion: 'islam',
@@ -971,6 +1165,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     coordinates: [66.2, 34.1],
     labelOffset: [-12, -12],
     primaryLanguage: 'dari-pashto',
+    scriptBase: 'perso-arabic',
     primaryLanguages: 'Dari (Persian) & Pashto',
     scriptNote: 'Perso-Arabic script — Persian vocabulary heavily enriched everyday Hindi-Urdu.',
     majorityReligion: 'islam',
