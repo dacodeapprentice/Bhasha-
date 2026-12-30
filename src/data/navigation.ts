@@ -8,7 +8,7 @@ export interface BookPart {
   chapterIds: ChapterId[];
 }
 
-export type ChapterId = 'welcome';
+export type ChapterId = 'welcome' | 'linguistics';
 
 export interface ChapterMeta {
   id: ChapterId;
@@ -20,11 +20,19 @@ export interface ChapterMeta {
   status: 'available' | 'upcoming';
 }
 
+export type StudyResourceId = 'india-shared-origins-map';
+
+export interface ChapterSectionResource {
+  id: StudyResourceId;
+  kind: string;
+}
+
 export interface ChapterSectionLink {
   id: string;
   number: string;
   title: string;
   summary: string;
+  resource?: ChapterSectionResource;
 }
 
 export const BOOK_PARTS: BookPart[] = [
@@ -34,7 +42,7 @@ export const BOOK_PARTS: BookPart[] = [
     title: 'Introduction to Hindi',
     subtitle:
       'An orientation to this personal Hindi study book, why it exists, and how to move through it at a steady pace.',
-    chapterIds: ['welcome'],
+    chapterIds: ['welcome', 'linguistics'],
   },
 ];
 
@@ -47,6 +55,16 @@ export const CHAPTERS: ChapterMeta[] = [
     title: 'The beginning of a journey',
     subtitle:
       'A personal study book for people looking to learn to speak and write Hindi',
+    status: 'available',
+  },
+  {
+    id: 'linguistics',
+    partId: 'introduction',
+    number: 'Chapter 02',
+    navLabel: '2. Some linguistics 101',
+    title: 'Some linguistics 101',
+    subtitle:
+      'A simple, practical guide to sounds, writing systems, and sentence structure before learning Devanagari',
     status: 'available',
   },
 ];
@@ -72,7 +90,57 @@ export const CHAPTER_SECTIONS: Record<ChapterId, ChapterSectionLink[]> = {
       number: '03.',
       title: 'India & Shared-Origin Map',
       summary:
-        'An interactive, printable map of all Indian states, union territories, and neighboring countries coded by language and religion.',
+        'An interactive, printable study scheme of all 28 Indian states, 8 union territories, and 7 neighboring countries sharing historic roots—coded by spoken language, writing script/base, and religion.',
+      resource: {
+        id: 'india-shared-origins-map',
+        kind: 'Map & Scheme',
+      },
+    },
+  ],
+  linguistics: [
+    {
+      id: 'ch2-why-linguistics',
+      number: '01.',
+      title: 'Why Linguistics Helps',
+      summary:
+        'A brief look at how a few basic language ideas make Hindi sounds and grammar feel logical instead of random.',
     },
   ],
 };
+
+export type AppView = 'chapter' | 'resources';
+
+export interface ReferenceItem {
+  id: StudyResourceId;
+  domId: string;
+  number: string;
+  kind: string;
+  title: string;
+  chapterId: ChapterId;
+  chapterSectionId: string;
+  sourceLabel: string;
+  summary: string;
+}
+
+// Derived automatically from CHAPTERS & CHAPTER_SECTIONS so there is a single source of truth
+export const REFERENCE_ITEMS: ReferenceItem[] = CHAPTERS.flatMap((chapter) =>
+  (CHAPTER_SECTIONS[chapter.id] ?? [])
+    .filter((section): section is ChapterSectionLink & { resource: ChapterSectionResource } =>
+      Boolean(section.resource)
+    )
+    .map((section) => ({
+      id: section.resource.id,
+      domId: `ref-${section.resource.id}`,
+      number: '',
+      kind: section.resource.kind,
+      title: section.title,
+      chapterId: chapter.id,
+      chapterSectionId: section.id,
+      sourceLabel: `${chapter.number} · Section ${section.number.replace(/\.$/, '')}`,
+      summary: section.summary,
+    }))
+).map((item, idx) => ({
+  ...item,
+  number: `${String(idx + 1).padStart(2, '0')}.`,
+}));
+

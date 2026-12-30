@@ -1,13 +1,22 @@
 import { useState } from 'react';
+import { ChartsMapsSchemesView } from './components/ChartsMapsSchemesView';
 import { HeaderNav } from './components/HeaderNav';
+import { LinguisticsChapter } from './components/LinguisticsChapter';
+import { DEFAULT_SHARED_ORIGINS_STATE } from './components/SharedOriginsScheme';
+import { type StudyResourceStateMap } from './components/StudyResource';
 import { WelcomeChapter } from './components/WelcomeChapter';
-import { CHAPTERS, ChapterId } from './data/navigation';
+import { AppView, CHAPTERS, ChapterId } from './data/navigation';
 
 export default function App() {
+  const [activeView, setActiveView] = useState<AppView>('chapter');
   const [activeChapter, setActiveChapter] = useState<ChapterId>('welcome');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [resourceState, setResourceState] = useState<StudyResourceStateMap>({
+    'india-shared-origins-map': DEFAULT_SHARED_ORIGINS_STATE,
+  });
 
   const handleSelectChapter = (id: ChapterId, sectionId?: string) => {
+    setActiveView('chapter');
     setActiveChapter(id);
 
     if (sectionId) {
@@ -22,18 +31,50 @@ export default function App() {
     }
   };
 
+  const handleSelectResources = (domId?: string) => {
+    setActiveView('resources');
+
+    if (domId) {
+      window.setTimeout(() => {
+        const element = document.getElementById(domId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <HeaderNav
+        activeView={activeView}
         activeChapter={activeChapter}
         onSelectChapter={handleSelectChapter}
+        onSelectResources={handleSelectResources}
         isDrawerOpen={isDrawerOpen}
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onCloseDrawer={() => setIsDrawerOpen(false)}
       />
 
       <main className="flex-1">
-        <WelcomeChapter onSelectChapter={handleSelectChapter} />
+        {activeView === 'resources' ? (
+          <ChartsMapsSchemesView
+            onSelectChapter={handleSelectChapter}
+            resourceState={resourceState}
+            onResourceStateChange={setResourceState}
+          />
+        ) : activeChapter === 'linguistics' ? (
+          <LinguisticsChapter onSelectChapter={handleSelectChapter} />
+        ) : (
+          <WelcomeChapter
+            onSelectChapter={handleSelectChapter}
+            onSelectResources={handleSelectResources}
+            resourceState={resourceState}
+            onResourceStateChange={setResourceState}
+          />
+        )}
       </main>
 
       <footer className="border-t border-slate-200 bg-slate-50 print:hidden">
@@ -55,7 +96,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleSelectChapter(chapter.id)}
                 className={`text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-                  activeChapter === chapter.id
+                  activeView === 'chapter' && activeChapter === chapter.id
                     ? 'text-teal-800'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
@@ -63,6 +104,17 @@ export default function App() {
                 {chapter.navLabel}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => handleSelectResources()}
+              className={`text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                activeView === 'resources'
+                  ? 'text-teal-800'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Charts, Maps &amp; Schemes
+            </button>
           </nav>
         </div>
       </footer>

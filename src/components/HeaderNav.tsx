@@ -1,25 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, Menu, X } from 'lucide-react';
 import {
+  AppView,
   BOOK_PARTS,
   CHAPTERS,
   CHAPTER_SECTIONS,
   ChapterId,
   PartId,
+  REFERENCE_ITEMS,
 } from '../data/navigation';
 import { BookSearch } from './BookSearch';
 
 interface HeaderNavProps {
+  activeView: AppView;
   activeChapter: ChapterId;
   onSelectChapter: (id: ChapterId, sectionId?: string) => void;
+  onSelectResources: (domId?: string) => void;
   isDrawerOpen: boolean;
   onOpenDrawer: () => void;
   onCloseDrawer: () => void;
 }
 
 export function HeaderNav({
+  activeView,
   activeChapter,
   onSelectChapter,
+  onSelectResources,
   isDrawerOpen,
   onOpenDrawer,
   onCloseDrawer,
@@ -106,7 +112,9 @@ export function HeaderNav({
     .map((id) => CHAPTERS.find((c) => c.id === id))
     .filter((c): c is (typeof CHAPTERS)[number] => Boolean(c));
 
-  const isFirstPartActive = firstPart.chapterIds.includes(activeChapter);
+  const isFirstPartActive =
+    activeView === 'chapter' && firstPart.chapterIds.includes(activeChapter);
+  const isResourcesActive = activeView === 'resources';
 
   return (
     <>
@@ -138,8 +146,8 @@ export function HeaderNav({
 
           {/* Left-Aligned Top Bar Menu (with generous breathing room from brand name) */}
           <nav
-            aria-label="Book parts"
-            className="hidden md:flex items-center md:ml-8 lg:ml-12"
+            aria-label="Book navigation"
+            className="hidden md:flex items-center gap-2 md:ml-8 lg:ml-12"
           >
             <div
               ref={submenuRef}
@@ -236,6 +244,28 @@ export function HeaderNav({
                 </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsSubmenuOpen(false);
+                onSelectResources();
+              }}
+              aria-current={isResourcesActive ? 'page' : undefined}
+              className={`relative inline-flex h-11 items-center rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                isResourcesActive
+                  ? 'text-teal-800'
+                  : 'text-slate-700 hover:text-slate-950'
+              }`}
+            >
+              <span>Charts, Maps &amp; Schemes</span>
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-3 bottom-1.5 h-0.5 bg-teal-700 transition-opacity duration-150 ${
+                  isResourcesActive ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            </button>
           </nav>
 
           {/* Right Top Bar Live Search */}
@@ -416,6 +446,54 @@ export function HeaderNav({
                   </section>
                 );
               })}
+
+              <section
+                aria-label="Charts, Maps & Schemes"
+                className="border-t border-slate-200 pt-4"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectResources();
+                    onCloseDrawer();
+                  }}
+                  aria-current={isResourcesActive ? 'page' : undefined}
+                  className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                    isResourcesActive
+                      ? 'bg-teal-50/80 text-teal-900'
+                      : 'bg-slate-50 text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-teal-800">
+                      Quick Reference
+                    </p>
+                    <p className="truncate font-display text-sm font-semibold">
+                      Charts, Maps &amp; Schemes
+                    </p>
+                  </div>
+                </button>
+
+                <ol className="mt-2 ml-3 space-y-0.5">
+                  {REFERENCE_ITEMS.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectResources(item.domId);
+                          onCloseDrawer();
+                        }}
+                        className="flex min-h-[36px] w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors duration-150 hover:bg-slate-50 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                      >
+                        <span className="font-mono tabular-nums text-slate-400 shrink-0">
+                          {item.number}
+                        </span>
+                        <span className="text-slate-600">{item.title}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             </div>
           </nav>
         </aside>

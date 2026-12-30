@@ -1,15 +1,28 @@
+import { type Dispatch, type SetStateAction } from 'react';
 import { CHAPTERS, CHAPTER_SECTIONS, ChapterId } from '../data/navigation';
 import { ChapterContentsIndex } from './ChapterContentsIndex';
 import { ChapterPagination } from './ChapterPagination';
-import { SharedOriginsScheme } from './SharedOriginsScheme';
+import {
+  StudyResourceSection,
+  StudyResourceStateMap,
+} from './StudyResource';
 
 interface WelcomeChapterProps {
   onSelectChapter: (id: ChapterId) => void;
+  onSelectResources: (domId?: string) => void;
+  resourceState: StudyResourceStateMap;
+  onResourceStateChange: Dispatch<SetStateAction<StudyResourceStateMap>>;
 }
 
-export function WelcomeChapter({ onSelectChapter }: WelcomeChapterProps) {
+export function WelcomeChapter({
+  onSelectChapter,
+  onSelectResources,
+  resourceState,
+  onResourceStateChange,
+}: WelcomeChapterProps) {
   const chapterMeta = CHAPTERS[0];
   const sections = CHAPTER_SECTIONS.welcome;
+  const mapSection = sections[2];
 
   return (
     <article id="top" className="w-full">
@@ -229,37 +242,20 @@ export function WelcomeChapter({ onSelectChapter }: WelcomeChapterProps) {
           </div>
         </section>
 
-        {/* Section 03: India & Shared-Origin Map */}
-        <section
-          id="ch1-shared-origins-map"
-          aria-labelledby="ch1-map-heading"
-          className="scroll-mt-20 py-12 sm:py-16"
-        >
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <p className="font-mono text-xs tabular-nums text-slate-400">
-                03.
-              </p>
-              <h2
-                id="ch1-map-heading"
-                className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
-              >
-                India &amp; Shared-Origin Map
-              </h2>
-            </div>
-
-            <div className="max-w-[65ch] text-base leading-relaxed text-slate-700 sm:text-[1.0625rem] lg:col-span-8">
-              <p>
-                Consult this interactive study scheme to explore every Indian
-                state, union territory, and neighboring country that shares the
-                same historical roots—seeing at a glance what languages are
-                spoken and which religions are practiced in each place.
-              </p>
-            </div>
-          </div>
-
-          <SharedOriginsScheme />
-        </section>
+        {/* Section 03: India & Shared-Origin Map (connected to Charts, Maps & Schemes) */}
+        {mapSection?.resource && (
+          <StudyResourceSection
+            id={mapSection.id}
+            number={mapSection.number}
+            title={mapSection.title}
+            summary={mapSection.summary}
+            resourceId={mapSection.resource.id}
+            resourceState={resourceState}
+            onResourceStateChange={onResourceStateChange}
+            linkLabel="Open in Charts, Maps & Schemes"
+            onLinkClick={() => onSelectResources(`ref-${mapSection.resource!.id}`)}
+          />
+        )}
 
         <ChapterPagination
           activeChapter="welcome"

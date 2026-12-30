@@ -85,7 +85,7 @@ export function extractLiveSectionsFromMain(
   const sectionEls = mainEl.querySelectorAll<HTMLElement>('section[id], li[id]');
   sectionEls.forEach((el) => {
     const id = el.id?.trim();
-    if (!id || id === 'top') return;
+    if (!id || id === 'top' || id.startsWith('ref-')) return;
 
     const headingEl = el.querySelector('h1, h2, h3');
     const heading = headingEl?.textContent?.replace(/\s+/g, ' ').trim() ?? '';

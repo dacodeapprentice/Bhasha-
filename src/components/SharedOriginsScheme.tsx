@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import indiaMap from '@svg-maps/india';
 import { geoMercator, geoPath } from 'd3-geo';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
@@ -163,11 +163,41 @@ const MAX_ZOOM = 4.5;
 const REGIONAL_ZOOM_THRESHOLD = 1.55;
 const CLOSEUP_ZOOM_THRESHOLD = 2.25;
 
-interface MapViewBox {
+export interface MapViewBox {
   x: number;
   y: number;
   w: number;
   h: number;
+}
+
+export interface SharedOriginsViewState {
+  selectedKey: string;
+  selectedLangId: LanguageId | null;
+  selectedScriptId: ScriptId | null;
+  showHoverBubble: boolean;
+  directoryQuery: string;
+  directoryFilter: DirectoryFilter;
+  viewBox: MapViewBox;
+}
+
+export const DEFAULT_SHARED_ORIGINS_STATE: SharedOriginsViewState = {
+  selectedKey: 'in:up',
+  selectedLangId: null,
+  selectedScriptId: null,
+  showHoverBubble: true,
+  directoryQuery: '',
+  directoryFilter: 'all',
+  viewBox: {
+    x: 0,
+    y: 0,
+    w: MAP_WIDTH,
+    h: MAP_HEIGHT,
+  },
+};
+
+export interface SharedOriginsSchemeProps {
+  state?: SharedOriginsViewState;
+  onStateChange?: Dispatch<SetStateAction<SharedOriginsViewState>>;
 }
 
 const clampViewBox = (next: MapViewBox): MapViewBox => {
@@ -309,7 +339,10 @@ const getIndiaLabelPlacement = (
   return { x, y: y - 12, anchor };
 };
 
-export function SharedOriginsScheme() {
+export function SharedOriginsScheme({
+  state,
+  onStateChange,
+}: SharedOriginsSchemeProps = {}) {
   const mapStageRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef<{
     pointerId: number;
@@ -320,29 +353,94 @@ export function SharedOriginsScheme() {
   } | null>(null);
   const suppressClickRef = useRef(false);
 
+  const [internalState, setInternalState] = useState<SharedOriginsViewState>(
+    DEFAULT_SHARED_ORIGINS_STATE
+  );
+  const viewState = state ?? internalState;
+  const setViewState = onStateChange ?? setInternalState;
+
+  const {
+    selectedKey,
+    selectedLangId,
+    selectedScriptId,
+    showHoverBubble,
+    directoryQuery,
+    directoryFilter,
+    viewBox,
+  } = viewState;
+
+  const setSelectedKey = useCallback(
+    (value: SetStateAction<string>) =>
+      setViewState((prev) => ({
+        ...prev,
+        selectedKey: typeof value === 'function' ? value(prev.selectedKey) : value,
+      })),
+    [setViewState]
+  );
+  const setSelectedLangId = useCallback(
+    (value: SetStateAction<LanguageId | null>) =>
+      setViewState((prev) => ({
+        ...prev,
+        selectedLangId: typeof value === 'function' ? value(prev.selectedLangId) : value,
+      })),
+    [setViewState]
+  );
+  const setSelectedScriptId = useCallback(
+    (value: SetStateAction<ScriptId | null>) =>
+      setViewState((prev) => ({
+        ...prev,
+        selectedScriptId:
+          typeof value === 'function' ? value(prev.selectedScriptId) : value,
+      })),
+    [setViewState]
+  );
+  const setShowHoverBubble = useCallback(
+    (value: SetStateAction<boolean>) =>
+      setViewState((prev) => ({
+        ...prev,
+        showHoverBubble:
+          typeof value === 'function' ? value(prev.showHoverBubble) : value,
+      })),
+    [setViewState]
+  );
+  const setDirectoryQuery = useCallback(
+    (value: SetStateAction<string>) =>
+      setViewState((prev) => ({
+        ...prev,
+        directoryQuery:
+          typeof value === 'function' ? value(prev.directoryQuery) : value,
+      })),
+    [setViewState]
+  );
+  const setDirectoryFilter = useCallback(
+    (value: SetStateAction<DirectoryFilter>) =>
+      setViewState((prev) => ({
+        ...prev,
+        directoryFilter:
+          typeof value === 'function' ? value(prev.directoryFilter) : value,
+      })),
+    [setViewState]
+  );
+  const setViewBox = useCallback(
+    (value: SetStateAction<MapViewBox>) =>
+      setViewState((prev) => ({
+        ...prev,
+        viewBox: typeof value === 'function' ? value(prev.viewBox) : value,
+      })),
+    [setViewState]
+  );
+
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [hoveredOnMap, setHoveredOnMap] = useState(false);
   const [hoveredLangId, setHoveredLangId] = useState<LanguageId | null>(null);
-  const [selectedLangId, setSelectedLangId] = useState<LanguageId | null>(null);
   const [hoveredScriptId, setHoveredScriptId] = useState<ScriptId | null>(null);
-  const [selectedScriptId, setSelectedScriptId] = useState<ScriptId | null>(null);
-  const [showHoverBubble, setShowHoverBubble] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
-  const [viewBox, setViewBox] = useState<MapViewBox>({
-    x: 0,
-    y: 0,
-    w: MAP_WIDTH,
-    h: MAP_HEIGHT,
-  });
   const [pointerPos, setPointerPos] = useState<{
     x: number;
     y: number;
     width: number;
     height: number;
   } | null>(null);
-  const [selectedKey, setSelectedKey] = useState<string>('in:up'); // Default: Uttar Pradesh
-  const [directoryQuery, setDirectoryQuery] = useState('');
-  const [directoryFilter, setDirectoryFilter] = useState<DirectoryFilter>('all');
 
   const zoom = MAP_WIDTH / viewBox.w;
   const isRegionalZoom = zoom >= REGIONAL_ZOOM_THRESHOLD;
