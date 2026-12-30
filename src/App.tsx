@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { HeaderNav } from './components/HeaderNav';
-import { PronunciationChapter } from './components/PronunciationChapter';
-import { UpcomingChapter } from './components/UpcomingChapter';
 import { WelcomeChapter } from './components/WelcomeChapter';
 import { CHAPTERS, ChapterId } from './data/navigation';
 
@@ -35,19 +33,10 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {activeChapter === 'welcome' ? (
-          <WelcomeChapter onSelectChapter={handleSelectChapter} />
-        ) : activeChapter === 'pronunciation' ? (
-          <PronunciationChapter onSelectChapter={handleSelectChapter} />
-        ) : (
-          <UpcomingChapter
-            chapterId={activeChapter}
-            onSelectChapter={handleSelectChapter}
-          />
-        )}
+        <WelcomeChapter onSelectChapter={handleSelectChapter} />
       </main>
 
-      <footer className="border-t border-slate-200 bg-slate-50">
+      <footer className="border-t border-slate-200 bg-slate-50 print:hidden">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-5 py-6 sm:flex-row sm:items-center sm:px-8">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span className="font-display text-sm font-semibold text-slate-900">
@@ -68,9 +57,7 @@ export default function App() {
                 className={`text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
                   activeChapter === chapter.id
                     ? 'text-teal-800'
-                    : chapter.status === 'upcoming'
-                      ? 'text-slate-400 hover:text-slate-700'
-                      : 'text-slate-600 hover:text-slate-900'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {chapter.navLabel}

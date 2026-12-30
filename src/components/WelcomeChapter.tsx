@@ -1,247 +1,234 @@
-import { useState } from 'react';
-import { BookOpen } from 'lucide-react';
 import { CHAPTERS, CHAPTER_SECTIONS, ChapterId } from '../data/navigation';
 import { ChapterContentsIndex } from './ChapterContentsIndex';
 import { ChapterPagination } from './ChapterPagination';
+import { SharedOriginsScheme } from './SharedOriginsScheme';
 
 interface WelcomeChapterProps {
   onSelectChapter: (id: ChapterId) => void;
 }
 
-const HERO_IMAGE_PATH = '/src/assets/images/hindi_study_desk_hero_1796249250082.jpg';
-
 export function WelcomeChapter({ onSelectChapter }: WelcomeChapterProps) {
-  const [imageFailed, setImageFailed] = useState(false);
   const chapterMeta = CHAPTERS[0];
   const sections = CHAPTER_SECTIONS.welcome;
 
   return (
     <article id="top" className="w-full">
-      {/* Beginning of Chapter: Title & Main Titles Redirect Index */}
+      {/* Beginning of Chapter: Title & Book-Style Contents Index */}
       <ChapterContentsIndex chapter={chapterMeta} sections={sections} />
 
       <div className="mx-auto max-w-[1200px] divide-y divide-slate-200 px-5 sm:px-8">
-        {/* Section 01: Welcome & Purpose */}
+        {/* Section 01: Welcome */}
         <section
-          id="ch1-purpose"
-          aria-labelledby="ch1-purpose-heading"
+          id="ch1-welcome"
+          aria-labelledby="ch1-welcome-heading"
           className="scroll-mt-20 py-12 sm:py-16"
         >
-          <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col justify-center gap-5 lg:col-span-6">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 sm:text-sm">
-                <span className="font-mono tabular-nums text-slate-400">01.</span>
-                <span className="font-devanagari font-medium text-teal-800">
-                  नमस्ते
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>Personal Hindi Study</span>
-                <span aria-hidden="true">·</span>
-                <span>Open to All Learners</span>
-              </div>
-
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-4">
+              <p className="font-mono text-xs tabular-nums text-slate-400">
+                01.
+              </p>
               <h2
-                id="ch1-purpose-heading"
-                className="font-display text-[clamp(1.85rem,3.2vw,2.75rem)] font-semibold leading-[1.12] tracking-tight text-slate-900 text-balance"
+                id="ch1-welcome-heading"
+                className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
               >
-                Welcome to studying Hindi, step by step.
+                Welcome
               </h2>
-
-              <p className="max-w-[54ch] text-base leading-relaxed text-slate-600 sm:text-lg">
-                This website is written like a quiet, structured study book—built
-                primarily to guide my own Hindi learning from scratch, and kept
-                open so anyone else who wants to learn alongside can follow the
-                exact same path.
-              </p>
-
-              <p className="max-w-[54ch] text-base leading-relaxed text-slate-600">
-                Instead of rushing through memorized phrases without knowing why
-                they sound the way they do, each chapter slows down to explain one
-                layer clearly before moving on to the next.
-              </p>
             </div>
 
-            <div className="flex flex-col lg:col-span-6">
-              <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <div className="relative h-72 w-full flex-1 overflow-hidden bg-slate-100 sm:h-88 lg:min-h-[340px]">
-                  {!imageFailed ? (
-                    <img
-                      src={HERO_IMAGE_PATH}
-                      alt="Sunlit wooden study desk with an open Devanagari handwriting notebook, fountain pen, and a warm cup of chai"
-                      referrerPolicy="no-referrer"
-                      onError={() => setImageFailed(true)}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-slate-100 via-slate-50 to-teal-50 px-6 text-center">
-                      <BookOpen className="h-8 w-8 text-teal-700" aria-hidden="true" />
-                      <p className="font-devanagari text-2xl font-medium text-slate-800">
-                        नमस्ते
+            <div className="flex max-w-[65ch] flex-col gap-8 lg:col-span-8">
+              <div className="space-y-4 text-base leading-relaxed text-slate-700 sm:text-[1.0625rem]">
+                <p>
+                  Welcome to <strong className="font-semibold text-slate-900">Bhasha</strong>,
+                  a quiet, chapter-by-chapter study book designed to guide you
+                  through learning Hindi from the very beginning. Whether you
+                  are picking up the language out of curiosity, heritage, or
+                  personal study, everything here is arranged so you can move
+                  forward calmly and at your own pace.
+                </p>
+                <p>
+                  As this book grows, you will find clear, structured chapters
+                  covering how Hindi characters sound, how to recognize and form
+                  the Devanagari script, how words fit together, and the
+                  everyday expressions used in real conversation. By the end of
+                  this journey, you will be able to both{' '}
+                  <strong className="font-semibold text-slate-900">
+                    speak and write Hindi
+                  </strong>{' '}
+                  with confidence.
+                </p>
+              </div>
+
+              <div className="border-t border-slate-200 pt-7">
+                <h3 className="font-display text-lg font-semibold tracking-tight text-slate-900">
+                  What you will need
+                </h3>
+                <ol className="mt-4 divide-y divide-slate-200">
+                  <li className="flex flex-col gap-1.5 py-4 first:pt-0 sm:flex-row sm:items-baseline sm:gap-6">
+                    <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
+                      01
+                    </span>
+                    <div>
+                      <p className="text-base font-medium text-slate-900">
+                        Keep a notebook for your own notes
                       </p>
-                      <p className="text-xs text-slate-500">
-                        Welcome to Studying Hindi
+                      <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                        You will need a dedicated book or notebook to write down
+                        notes, copy examples, and practice shaping each
+                        character by hand as we go along.
                       </p>
                     </div>
-                  )}
-                </div>
+                  </li>
+                  <li className="flex flex-col gap-1.5 py-4 last:pb-0 sm:flex-row sm:items-baseline sm:gap-6">
+                    <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
+                      02
+                    </span>
+                    <div>
+                      <p className="text-base font-medium text-slate-900">
+                        Print the study schemes along the way
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                        It is not mandatory, but it is advisable to print the
+                        schemes we will provide throughout the chapters so you
+                        can keep them beside your notebook for quick reference
+                        and steady practice.
+                      </p>
+                    </div>
+                  </li>
+                </ol>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Section 02: How This Book Works */}
+        {/* Section 02: Before We Begin */}
         <section
-          id="ch1-how-it-works"
-          aria-labelledby="ch1-how-heading"
+          id="ch1-before-we-begin"
+          aria-labelledby="ch1-before-heading"
           className="scroll-mt-20 py-12 sm:py-16"
         >
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-4">
-              <p className="font-mono text-xs tabular-nums text-slate-400">02.</p>
+              <p className="font-mono text-xs tabular-nums text-slate-400">
+                02.
+              </p>
               <h2
-                id="ch1-how-heading"
+                id="ch1-before-heading"
                 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
               >
-                How This Book Works
+                Before We Begin
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-8">
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <p className="text-xs font-medium text-teal-800">
-                  Chapters as Long Pages
-                </p>
-                <h3 className="mt-2 text-base font-semibold text-slate-900">
-                  Read from top to bottom
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Each chapter opens as a single scrollable tab. At the top of
-                  every chapter, the main titles act as quick redirects so you
-                  can jump straight to the exact note you want to review.
+            <div className="flex max-w-[65ch] flex-col gap-8 lg:col-span-8">
+              <div className="space-y-4 text-base leading-relaxed text-slate-700 sm:text-[1.0625rem]">
+                <p>
+                  Before diving into the gist of Hindi itself, it helps to step
+                  back and take in the context of the country behind the
+                  language. Languages do not grow in isolation—they carry the
+                  history, migrations, empires, and daily life of the people who
+                  speak them. Understanding how India came to be makes Hindi
+                  feel far more vivid and familiar right from the first page.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6">
-                <p className="text-xs font-medium text-teal-800">
-                  Grows Bit by Bit
-                </p>
-                <h3 className="mt-2 text-base font-semibold text-slate-900">
-                  New chapters added steadily
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Chapters are added one topic at a time as study progresses—from
-                  hearing and pronouncing individual sounds, to reading vowels and
-                  consonants, to building everyday sentences.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 03: What You Will Need */}
-        <section
-          id="ch1-what-you-need"
-          aria-labelledby="ch1-need-heading"
-          className="scroll-mt-20 py-12 sm:py-16"
-        >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <p className="font-mono text-xs tabular-nums text-slate-400">03.</p>
-              <h2
-                id="ch1-need-heading"
-                className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
-              >
-                What You Will Need
-              </h2>
-            </div>
-
-            <div className="lg:col-span-8">
-              <ol className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-                <li className="flex flex-col gap-1 p-5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
-                    Item 01
+              <ol className="divide-y divide-slate-200 border-y border-slate-200">
+                <li className="flex flex-col gap-1.5 py-5 sm:flex-row sm:items-baseline sm:gap-6">
+                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0 sm:w-28">
+                    2600–500 BCE
                   </span>
                   <div>
-                    <p className="text-base font-medium text-slate-900">
-                      A simple paper notebook and pen
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                      Writing Hindi characters by hand builds visual memory far
-                      faster than tapping flashcards on a screen alone.
+                    <h3 className="text-base font-semibold text-slate-900">
+                      Ancient civilizations &amp; early roots
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[0.9375rem]">
+                      Thousands of years ago, the Indus Valley Civilization
+                      built carefully planned cities like Harappa and
+                      Mohenjo-daro across the northwestern plains. Later, during
+                      the Vedic period, early Sanskrit oral traditions took shape
+                      across northern India—laying the deep linguistic roots
+                      from which Hindi and many neighboring languages eventually
+                      emerged.
                     </p>
                   </div>
                 </li>
-                <li className="flex flex-col gap-1 p-5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
-                    Item 02
+
+                <li className="flex flex-col gap-1.5 py-5 sm:flex-row sm:items-baseline sm:gap-6">
+                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0 sm:w-28">
+                    320 BCE–1700 CE
                   </span>
                   <div>
-                    <p className="text-base font-medium text-slate-900">
-                      Ten to fifteen quiet minutes
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                      Short, regular sessions keep sounds fresh without turning
-                      language study into a chore.
+                    <h3 className="text-base font-semibold text-slate-900">
+                      Empires, faiths &amp; cultural blending
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[0.9375rem]">
+                      Across the centuries, powerful empires such as the Maurya
+                      and Gupta dynasties linked distant regions through trade,
+                      literature, and philosophy, while traditions like
+                      Hinduism, Buddhism, and Jainism flourished alongside one
+                      another. From the medieval era onward, the Delhi Sultanate
+                      and the Mughal Empire brought Persian, Arabic, and Turkic
+                      influences into northern India. Local speech blended
+                      naturally with these new vocabularies, giving rise to the
+                      rich shared language that shaped modern Hindi and Urdu.
                     </p>
                   </div>
                 </li>
-                <li className="flex flex-col gap-1 p-5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
-                    Item 03
+
+                <li className="flex flex-col gap-1.5 py-5 sm:flex-row sm:items-baseline sm:gap-6">
+                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0 sm:w-28">
+                    1757–1947
                   </span>
                   <div>
-                    <p className="text-base font-medium text-slate-900">
-                      Speaking every character out loud
+                    <h3 className="text-base font-semibold text-slate-900">
+                      Colonial rule &amp; the road to independence
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[0.9375rem]">
+                      In the eighteenth and nineteenth centuries, the British
+                      East India Company and then the British Crown took control
+                      of much of the subcontinent, connecting cities with
+                      railways and a single administration while spurring a
+                      nationwide movement for self-rule. On August 15, 1947,
+                      India won independence alongside the Partition of the
+                      subcontinent, closing the colonial chapter and opening the
+                      era of a modern nation.
                     </p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                      Hindi uses tongue positions and breath puffs that feel new
-                      at first—practicing aloud helps your mouth and ear agree.
+                  </div>
+                </li>
+
+                <li className="flex flex-col gap-1.5 py-5 sm:flex-row sm:items-baseline sm:gap-6">
+                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0 sm:w-28">
+                    1950–Present
+                  </span>
+                  <div>
+                    <h3 className="text-base font-semibold text-slate-900">
+                      One republic of many languages
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-[0.9375rem]">
+                      After independence, hundreds of formerly separate princely
+                      states joined together to form a single federation. On
+                      January 26, 1950, India adopted its Constitution and
+                      became a democratic republic, and in the years that
+                      followed its states were largely organized along shared
+                      languages. Today, India is home to hundreds of spoken
+                      tongues and distinct scripts—and Hindi, written in the
+                      Devanagari script, serves as a major official language and
+                      an everyday bridge connecting millions of people across
+                      the country.
                     </p>
                   </div>
                 </li>
               </ol>
+
+              <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                With this history in mind, it becomes easier to see why Hindi
+                carries Sanskrit roots, Persian-influenced everyday words, and a
+                remarkably clear writing system shaped over generations.
+              </p>
             </div>
           </div>
-        </section>
 
-        {/* Section 04: Your First Look at Hindi */}
-        <section
-          id="ch1-first-look"
-          aria-labelledby="ch1-first-heading"
-          className="scroll-mt-20 py-12 sm:py-16"
-        >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <p className="font-mono text-xs tabular-nums text-slate-400">04.</p>
-              <h2
-                id="ch1-first-heading"
-                className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
-              >
-                Your First Look at Hindi
-              </h2>
-            </div>
-
-            <div className="flex flex-col gap-6 lg:col-span-8">
-              <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
-                <p className="text-xs font-medium text-slate-500">
-                  Devanagari Script · Left to Right
-                </p>
-                <p className="mt-3 font-devanagari text-4xl font-semibold tracking-normal text-slate-900 sm:text-5xl">
-                  देवनागरी
-                </p>
-                <p className="mt-2 text-sm font-medium text-teal-800">
-                  Devanāgarī — Notice the horizontal top bar linking the word together
-                </p>
-                <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-slate-600 sm:text-base">
-                  Hindi is written from left to right in the Devanagari script.
-                  Unlike English, where letters often change sound unpredictably,
-                  each Hindi character represents a steady, reliable sound. Learn
-                  how to form and hear the characters first, and reading whole
-                  words becomes natural.
-                </p>
-              </div>
-            </div>
-          </div>
+          <SharedOriginsScheme />
         </section>
 
         <ChapterPagination

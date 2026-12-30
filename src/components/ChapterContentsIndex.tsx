@@ -1,5 +1,5 @@
 import { ArrowDownRight } from 'lucide-react';
-import { ChapterMeta, ChapterSectionLink } from '../data/navigation';
+import { BOOK_PARTS, ChapterMeta, ChapterSectionLink } from '../data/navigation';
 
 interface ChapterContentsIndexProps {
   chapter: ChapterMeta;
@@ -10,6 +10,8 @@ export function ChapterContentsIndex({
   chapter,
   sections,
 }: ChapterContentsIndexProps) {
+  const part = BOOK_PARTS.find((p) => p.id === chapter.partId);
+
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (element) {
@@ -23,9 +25,21 @@ export function ChapterContentsIndex({
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Chapter Title & Epigraph */}
           <div className="flex flex-col gap-3 lg:col-span-5">
-            <p className="text-xs font-medium tracking-wide text-teal-800">
-              {chapter.number}
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium tracking-wide text-teal-800">
+              {part && (
+                <>
+                  <span>{part.number}</span>
+                  <span aria-hidden="true" className="text-slate-300">
+                    ·
+                  </span>
+                  <span>{part.title}</span>
+                  <span aria-hidden="true" className="text-slate-300">
+                    ·
+                  </span>
+                </>
+              )}
+              <span>{chapter.number}</span>
+            </div>
             <h1 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.1] tracking-tight text-slate-900 text-balance">
               {chapter.title}
             </h1>
