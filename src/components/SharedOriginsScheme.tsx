@@ -862,11 +862,10 @@ export function SharedOriginsScheme() {
                       region.religionsPracticed,
                       region.religionLabel ?? RELIGIONS[region.majorityReligion].label
                     );
-                    const langAndScript = `${lbl.langText} · ${scriptMeta.shortLabel}`;
-                    const overviewText =
-                      lbl.id === 'ga'
-                        ? `Konkani · Devanagari`
-                        : lbl.langText;
+                    const rhombusStyle = {
+                      fill: scriptMeta.swatchHex,
+                      fontSize: `${baseSize * 0.88}px`,
+                    };
 
                     return (
                       <text
@@ -895,7 +894,11 @@ export function SharedOriginsScheme() {
                               className="fill-slate-800 font-medium"
                               style={{ fontSize: `${baseSize * 0.84}px` }}
                             >
-                              {langAndScript}
+                              {lbl.langText} ·{' '}
+                              <tspan aria-hidden="true" style={rhombusStyle}>
+                                ◆
+                              </tspan>{' '}
+                              {scriptMeta.shortLabel}
                             </tspan>
                             {isCloseupZoom && (
                               <tspan
@@ -908,8 +911,22 @@ export function SharedOriginsScheme() {
                               </tspan>
                             )}
                           </>
+                        ) : lbl.id === 'ga' ? (
+                          <>
+                            Konkani ·{' '}
+                            <tspan
+                              aria-hidden="true"
+                              style={{
+                                fill: scriptMeta.swatchHex,
+                                fontSize: `${baseSize * 0.92}px`,
+                              }}
+                            >
+                              ◆
+                            </tspan>{' '}
+                            Devanagari
+                          </>
                         ) : (
-                          overviewText
+                          lbl.langText
                         )}
                       </text>
                     );
@@ -1062,9 +1079,24 @@ export function SharedOriginsScheme() {
                           }
                           style={{ fontSize: `${baseCountryFont * 0.86}px` }}
                         >
-                          {isRegionalZoom
-                            ? `${langShort} · ${SCRIPT_BASES[country.scriptBase].shortLabel}`
-                            : langShort}
+                          {isRegionalZoom ? (
+                            <>
+                              {langShort} ·{' '}
+                              <tspan
+                                aria-hidden="true"
+                                style={{
+                                  fill: SCRIPT_BASES[country.scriptBase].swatchHex,
+                                  fillOpacity: isHighlighted ? 1 : 0.55,
+                                  fontSize: `${baseCountryFont * 0.88}px`,
+                                }}
+                              >
+                                ◆
+                              </tspan>{' '}
+                              {SCRIPT_BASES[country.scriptBase].shortLabel}
+                            </>
+                          ) : (
+                            langShort
+                          )}
                         </tspan>
                         {isCloseupZoom && (
                           <tspan
@@ -1135,6 +1167,11 @@ export function SharedOriginsScheme() {
                             {bubbleLang.label}
                           </span>
                           {' · '}
+                          <span
+                            aria-hidden="true"
+                            className="mr-1 inline-block h-2 w-2 -translate-y-[1px] rotate-45 rounded-[1px]"
+                            style={{ backgroundColor: bubbleScript.swatchHex }}
+                          />
                           <span className={`font-medium ${bubbleScript.textClass}`}>
                             {bubbleScript.shortLabel}
                           </span>
