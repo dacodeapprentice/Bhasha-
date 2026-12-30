@@ -382,7 +382,9 @@ export function SharedOriginsScheme() {
                         key={key}
                         d={d}
                         fill={fill}
+                        fillOpacity={isActive ? 1 : 0.24}
                         stroke={isActive ? '#0F172A' : stroke}
+                        strokeOpacity={isActive ? 1 : 0.35}
                         strokeWidth={isActive ? 2.2 : 1}
                         strokeLinejoin="round"
                         tabIndex={0}
@@ -398,7 +400,7 @@ export function SharedOriginsScheme() {
                             setSelectedKey(key);
                           }
                         }}
-                        className="cursor-pointer transition-colors duration-150 focus:outline-none"
+                        className="cursor-pointer transition-[fill,stroke,fill-opacity,stroke-opacity] duration-150 focus:outline-none"
                       />
                     );
                   })}
@@ -569,6 +571,7 @@ export function SharedOriginsScheme() {
                       <circle
                         r={isActive ? 6.2 : 4.6}
                         fill={nodeColor}
+                        fillOpacity={isActive ? 1 : 0.45}
                         stroke="#FFFFFF"
                         strokeWidth={isActive ? 2.4 : 1.6}
                       />
@@ -579,7 +582,7 @@ export function SharedOriginsScheme() {
                         className={`pointer-events-none text-[10.5px] ${
                           isActive
                             ? 'fill-slate-950 font-semibold'
-                            : 'fill-slate-800 font-medium'
+                            : 'fill-slate-500 font-medium'
                         }`}
                         style={{
                           paintOrder: 'stroke',
