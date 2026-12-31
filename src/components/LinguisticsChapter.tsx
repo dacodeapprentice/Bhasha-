@@ -40,38 +40,16 @@ export function LinguisticsChapter({
             <div className="flex max-w-[65ch] flex-col gap-6 lg:col-span-8">
               <div className="space-y-4 text-base leading-relaxed text-slate-700 sm:text-[1.0625rem]">
                 <p>
-                  You do not need to be a linguist to speak or read Hindi—but a
-                  handful of simple ideas about how human language works removes
-                  almost all the mystery from the script and sounds you are
-                  about to meet.
+                  Before we get into actually learning Hindi itself, we will
+                  first take a step back and learn how to interpret a few basic
+                  linguistic rules.
                 </p>
                 <p>
-                  Instead of memorizing letters as random shapes or guessing why
-                  a sentence feels flipped around, this short chapter gives you
-                  a calm mental map: how sounds are made in the mouth, how
-                  writing systems differ from one another, and how Hindi builds
-                  sentences differently from English.
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-5">
-                <p className="text-xs font-medium text-teal-800">
-                  Keep in your notebook
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
-                  Three quick words will return throughout this book:{' '}
-                  <strong className="font-semibold text-slate-900">
-                    aspiration
-                  </strong>{' '}
-                  (a small puff of air),{' '}
-                  <strong className="font-semibold text-slate-900">
-                    abugida
-                  </strong>{' '}
-                  (consonants with a built-in vowel), and{' '}
-                  <strong className="font-semibold text-slate-900">
-                    postposition
-                  </strong>{' '}
-                  (words like <em>in</em> or <em>on</em> placed after the noun).
+                  These rules are essential because they will teach you how to
+                  pronounce the words accurately. Once you know how to read them,
+                  you will be able to approach new Hindi sounds and vocabulary
+                  with clarity instead of guessing how each word should be
+                  spoken.
                 </p>
               </div>
             </div>

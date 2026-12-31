@@ -90,7 +90,7 @@ export const CHAPTER_SECTIONS: Record<ChapterId, ChapterSectionLink[]> = {
       number: '03.',
       title: 'India & Shared-Origin Map',
       summary:
-        'An interactive, printable study scheme of all 28 Indian states, 8 union territories, and 7 neighboring countries sharing historic roots—coded by spoken language, writing script/base, and religion.',
+        'An interactive, printable study scheme of all 28 Indian states, 8 union territories, and 8 neighboring countries sharing historic roots—coded by spoken language, writing script/base, and religion.',
       resource: {
         id: 'india-shared-origins-map',
         kind: 'Map & Scheme',

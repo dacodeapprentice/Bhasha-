@@ -3,6 +3,7 @@ import indiaMap from '@svg-maps/india';
 import { geoMercator, geoPath } from 'd3-geo';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { MessageSquare, Printer, RotateCcw, Search, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { JAMMU_KASHMIR_PATH, LADAKH_PATH } from '../data/jkLadakhPaths';
 import southAsiaGeoRaw from '../data/southAsiaGeo.json';
 import {
   INDIA_REGION_MAP,
@@ -41,6 +42,7 @@ interface UnifiedLocation {
   id: string; // region id or isoId
   name: string;
   hindiName: string;
+  nativeName: string;
   kind: 'State' | 'Union Territory' | 'Neighboring Country';
   subtitleMeta: string;
   primaryLanguage: LanguageId;
@@ -55,6 +57,16 @@ interface UnifiedLocation {
 }
 
 const INDIA_MAP_DATA = indiaMap as SvgMapData;
+
+// Replace @svg-maps/india's combined jk polygon with individualized J&K and Ladakh UTs
+const INDIA_LOCATIONS: SvgMapLocation[] = INDIA_MAP_DATA.locations.flatMap((loc) =>
+  loc.id === 'jk'
+    ? [
+        { id: 'jk', name: 'Jammu & Kashmir', path: JAMMU_KASHMIR_PATH },
+        { id: 'la', name: 'Ladakh', path: LADAKH_PATH },
+      ]
+    : [loc]
+);
 
 // Shared South Asia map coordinate frame
 const MAP_WIDTH = 680;
@@ -82,9 +94,10 @@ const INDIA_PIN_COORDS: Record<string, [number, number]> = {
   hp: [190, 132],
   hr: [164, 194],
   jh: [364, 328],
-  jk: [166, 72],
+  jk: [140, 88],
   ka: [170, 518],
   kl: [168, 616],
+  la: [196, 62],
   ld: [96, 601],
   mh: [172, 434],
   ml: [484, 283],
@@ -118,7 +131,8 @@ const INDIA_DETAIL_LABELS: Array<{
   minZoom: number;
 }> = [
   // Overview tier (1.0x) — major language areas
-  { id: 'jk', shortName: 'J&K / Ladakh', langText: 'Kashmiri', x: 164, y: 98, size: 13.5, minZoom: 1 },
+  { id: 'jk', shortName: 'J&K', langText: 'Kashmiri', x: 132, y: 102, size: 10.5, minZoom: 1 },
+  { id: 'la', shortName: 'Ladakh', langText: 'Ladakhi', x: 196, y: 48, size: 11.5, minZoom: 1 },
   { id: 'pb', shortName: 'Punjab', langText: 'Punjabi', x: 138, y: 170, size: 12, minZoom: 1 },
   { id: 'rj', shortName: 'Rajasthan', langText: 'Hindi', x: 112, y: 277, size: 13.5, minZoom: 1 },
   { id: 'up', shortName: 'Uttar Pradesh', langText: 'Hindi', x: 266, y: 267, size: 13.5, minZoom: 1 },
@@ -229,9 +243,30 @@ const NEIGHBOR_LABEL_OFFSETS: Record<string, { dx: number; dy: number; anchor: '
   '050': { dx: -2, dy: 38, anchor: 'middle' }, // Bangladesh
   '144': { dx: 12, dy: 2, anchor: 'start' }, // Sri Lanka
   '462': { dx: -12, dy: 2, anchor: 'end' }, // Maldives
+  '104': { dx: 10, dy: 2, anchor: 'start' }, // Myanmar
 };
 
 const NEIGHBOR_COUNTRIES = SHARED_ORIGIN_COUNTRIES.filter((c) => c.isoId !== '356');
+const NEIGHBOR_ISO_SET = new Set(NEIGHBOR_COUNTRIES.map((c) => c.isoId));
+
+// Quiet geographical labels for surrounding regions outside India's shared-origin history
+const CONTEXT_COUNTRY_LABELS: Array<{
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  size: number;
+  anchor?: 'start' | 'middle' | 'end';
+}> = [
+  { id: '156', name: 'China', x: 492, y: 92, size: 12.5 },
+  { id: '364', name: 'Iran', x: 52, y: 134, size: 10.5 },
+  { id: '795', name: 'Turkmenistan', x: 92, y: 26, size: 7.8 },
+  { id: '860', name: 'Uzbekistan', x: 164, y: 15, size: 7.8 },
+  { id: '762', name: 'Tajikistan', x: 238, y: 20, size: 7.8 },
+  { id: '512', name: 'Oman', x: 44, y: 286, size: 8.8 },
+  { id: '764', name: 'Thailand', x: 628, y: 368, size: 8.6 },
+  { id: '418', name: 'Laos', x: 650, y: 315, size: 7.6 },
+];
 
 const UNIFIED_LOCATIONS: UnifiedLocation[] = [
   ...INDIA_REGIONS.map<UnifiedLocation>((r) => ({
@@ -240,6 +275,7 @@ const UNIFIED_LOCATIONS: UnifiedLocation[] = [
     id: r.id,
     name: r.name,
     hindiName: r.hindiName,
+    nativeName: r.nativeName,
     kind: r.kind,
     subtitleMeta: `${r.kind} · Capital: ${r.capital}`,
     primaryLanguage: r.primaryLanguage,
@@ -258,6 +294,7 @@ const UNIFIED_LOCATIONS: UnifiedLocation[] = [
     id: c.isoId,
     name: c.name,
     hindiName: c.hindiName,
+    nativeName: c.nativeName,
     kind: 'Neighboring Country',
     subtitleMeta: 'Neighboring Country · Shared historic kingdom & origins',
     primaryLanguage: c.primaryLanguage,
@@ -285,6 +322,7 @@ const LEGEND_LANGUAGE_ORDER: LanguageId[] = [
   'konkani',
   'punjabi',
   'kashmiri',
+  'ladakhi',
   'bengali',
   'assamese',
   'odia',
@@ -302,6 +340,7 @@ const LEGEND_LANGUAGE_ORDER: LanguageId[] = [
   'dhivehi',
   'dzongkha',
   'dari-pashto',
+  'burmese',
 ];
 
 const LEGEND_SCRIPT_ORDER: ScriptId[] = [
@@ -319,8 +358,12 @@ const LEGEND_SCRIPT_ORDER: ScriptId[] = [
   'thaana',
   'tibetan',
   'meitei-mayek',
+  'myanmar',
   'latin',
 ];
+
+const isRtlScript = (scriptId: ScriptId) =>
+  scriptId === 'perso-arabic' || scriptId === 'thaana';
 
 const getIndiaLabelPlacement = (
   id: string,
@@ -554,6 +597,7 @@ export function SharedOriginsScheme({
       const relLabel = RELIGIONS[loc.majorityReligion].label.toLowerCase();
       return (
         loc.name.toLowerCase().includes(q) ||
+        loc.nativeName.toLowerCase().includes(q) ||
         loc.hindiName.includes(q) ||
         loc.subtitleMeta.toLowerCase().includes(q) ||
         loc.primaryLanguages.toLowerCase().includes(q) ||
@@ -787,7 +831,10 @@ export function SharedOriginsScheme({
               {/* Context non-target countries (muted background landmass) */}
               <g>
                 {features
-                  .filter((f) => f.properties?.role === 'context')
+                  .filter((f) => {
+                    const id = String(f.id);
+                    return id !== '356' && !NEIGHBOR_ISO_SET.has(id);
+                  })
                   .map((feature: Feature<Geometry, GeoProps>) => {
                     const d = pathGenerator(feature);
                     if (!d) return null;
@@ -803,13 +850,33 @@ export function SharedOriginsScheme({
                   })}
               </g>
 
+              {/* Muted geographical labels for uncolored surrounding regions */}
+              <g className="pointer-events-none select-none" aria-hidden="true">
+                {CONTEXT_COUNTRY_LABELS.map((ctx) => (
+                  <text
+                    key={`ctx-lbl-${ctx.id}`}
+                    x={ctx.x}
+                    y={ctx.y}
+                    textAnchor={ctx.anchor ?? 'middle'}
+                    className="fill-slate-400 font-medium uppercase"
+                    style={{
+                      fontSize: `${ctx.size * invScale}px`,
+                      letterSpacing: '0.08em',
+                      paintOrder: 'stroke',
+                      stroke: 'rgba(241,245,249,0.88)',
+                      strokeWidth: `${2.5 * invScale}px`,
+                      strokeLinejoin: 'round',
+                    }}
+                  >
+                    {ctx.name}
+                  </text>
+                ))}
+              </g>
+
               {/* Neighboring shared-origin countries (softly faded until hovered/selected/matched) */}
               <g>
                 {features
-                  .filter(
-                    (f) =>
-                      f.properties?.role === 'target' && String(f.id) !== '356'
-                  )
+                  .filter((f) => NEIGHBOR_ISO_SET.has(String(f.id)))
                   .map((feature: Feature<Geometry, GeoProps>) => {
                     const isoId = String(feature.id);
                     const country = ORIGIN_COUNTRY_MAP[isoId];
@@ -889,7 +956,7 @@ export function SharedOriginsScheme({
               <g transform={INDIA_SVG_TRANSFORM}>
                 {/* Pass 1: Big crisp outer outline around all of India */}
                 <g pointerEvents="none" aria-hidden="true">
-                  {INDIA_MAP_DATA.locations.map((loc: SvgMapLocation) => (
+                  {INDIA_LOCATIONS.map((loc: SvgMapLocation) => (
                     <path
                       key={`outline-${loc.id}`}
                       d={loc.path}
@@ -903,7 +970,7 @@ export function SharedOriginsScheme({
 
                 {/* Pass 2: Individual colored states and union territories */}
                 <g>
-                  {INDIA_MAP_DATA.locations.map((loc: SvgMapLocation) => {
+                  {INDIA_LOCATIONS.map((loc: SvgMapLocation) => {
                     const region = INDIA_REGION_MAP[loc.id];
                     if (!region) return null;
                     const key = `in:${loc.id}`;
@@ -983,8 +1050,14 @@ export function SharedOriginsScheme({
                       >
                         {isRegionalZoom ? (
                           <>
-                            <tspan x={lbl.x} className="fill-slate-950 font-semibold">
-                              {lbl.shortName}
+                            <tspan
+                              x={lbl.x}
+                              className="fill-slate-950 font-semibold font-native"
+                            >
+                              {region.nativeName !== lbl.shortName &&
+                              region.nativeName !== region.name
+                                ? `${lbl.shortName} · ${region.nativeName}`
+                                : lbl.shortName}
                             </tspan>
                             <tspan
                               x={lbl.x}
@@ -1168,7 +1241,11 @@ export function SharedOriginsScheme({
                           strokeLinejoin: 'round',
                         }}
                       >
-                        <tspan x={offset.dx * invScale}>{country.name}</tspan>
+                        <tspan x={offset.dx * invScale} className="font-native">
+                          {isRegionalZoom && country.nativeName !== country.name
+                            ? `${country.name} · ${country.nativeName}`
+                            : country.name}
+                        </tspan>
                         <tspan
                           x={offset.dx * invScale}
                           dy={`${baseCountryFont * 1.08}px`}
@@ -1242,8 +1319,11 @@ export function SharedOriginsScheme({
                       <p className="truncate text-xs font-semibold text-slate-900">
                         {hoveredLocation.name}
                       </p>
-                      <span className="font-devanagari shrink-0 text-[11px] font-medium text-teal-800">
-                        {hoveredLocation.hindiName}
+                      <span
+                        dir={isRtlScript(hoveredLocation.scriptBase) ? 'rtl' : 'ltr'}
+                        className="font-native shrink-0 text-[11px] font-medium text-teal-800"
+                      >
+                        {hoveredLocation.nativeName}
                       </span>
                     </div>
                     <p className="mt-0.5 text-[10.5px] text-slate-500">
@@ -1452,17 +1532,28 @@ export function SharedOriginsScheme({
         <div className="flex flex-col justify-between gap-5 rounded-xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 lg:col-span-5">
           <div className="space-y-5">
             <div className="border-b border-slate-200 pb-4">
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <h4 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
                   {activeLocation.name}
                 </h4>
-                <span className="font-devanagari shrink-0 text-lg font-medium text-teal-800">
-                  {activeLocation.hindiName}
+                <span
+                  dir={isRtlScript(activeLocation.scriptBase) ? 'rtl' : 'ltr'}
+                  className="font-native shrink-0 text-lg font-medium text-teal-800"
+                >
+                  {activeLocation.nativeName}
                 </span>
               </div>
 
               <p className="mt-1 text-xs font-medium text-slate-500">
                 {activeLocation.subtitleMeta}
+                {activeLocation.nativeName !== activeLocation.hindiName && (
+                  <>
+                    {' · '}
+                    <span className="font-devanagari text-slate-600">
+                      Hindi: {activeLocation.hindiName}
+                    </span>
+                  </>
+                )}
               </p>
 
               <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
@@ -1667,7 +1758,18 @@ export function SharedOriginsScheme({
             {UNIFIED_LOCATIONS.map((loc) => (
               <tr key={loc.key}>
                 <td className="py-1 pr-3 font-medium text-slate-900">
-                  {loc.name} ({loc.hindiName})
+                  {loc.name}
+                  {loc.nativeName !== loc.name && (
+                    <>
+                      {' '}
+                      <span
+                        dir={isRtlScript(loc.scriptBase) ? 'rtl' : 'ltr'}
+                        className="font-native font-normal text-slate-700"
+                      >
+                        ({loc.nativeName})
+                      </span>
+                    </>
+                  )}
                 </td>
                 <td className="py-1 pr-3 text-slate-600">{loc.kind}</td>
                 <td className="py-1 pr-3 text-slate-700">

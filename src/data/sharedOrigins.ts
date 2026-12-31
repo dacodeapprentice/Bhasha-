@@ -6,6 +6,7 @@ export type LanguageId =
   | 'konkani'
   | 'punjabi'
   | 'kashmiri'
+  | 'ladakhi'
   | 'bengali'
   | 'assamese'
   | 'odia'
@@ -22,7 +23,8 @@ export type LanguageId =
   | 'sinhala'
   | 'dhivehi'
   | 'dzongkha'
-  | 'dari-pashto';
+  | 'dari-pashto'
+  | 'burmese';
 
 export type ScriptId =
   | 'devanagari'
@@ -39,6 +41,7 @@ export type ScriptId =
   | 'thaana'
   | 'tibetan'
   | 'meitei-mayek'
+  | 'myanmar'
   | 'latin';
 
 export interface ScriptBaseMeta {
@@ -151,7 +154,7 @@ export const SCRIPT_BASES: Record<ScriptId, ScriptBaseMeta> = {
     id: 'tibetan',
     label: 'Tibetan script',
     shortLabel: 'Tibetan',
-    description: 'Himalayan script derived from ancient Indian Gupta script, used for Dzongkha.',
+    description: 'Himalayan script derived from ancient Indian Gupta script, used for Ladakhi (Bhoti) and Dzongkha.',
     swatchHex: '#1D4ED8',
     textClass: 'text-blue-800',
   },
@@ -162,6 +165,14 @@ export const SCRIPT_BASES: Record<ScriptId, ScriptBaseMeta> = {
     description: 'Revived indigenous script for Meitei (Manipuri).',
     swatchHex: '#E11D48',
     textClass: 'text-rose-700',
+  },
+  myanmar: {
+    id: 'myanmar',
+    label: 'Myanmar script',
+    shortLabel: 'Myanmar',
+    description: 'Circular Brahmi-derived abugida used for Burmese, shaped historically for palm-leaf writing.',
+    swatchHex: '#4D7C0F',
+    textClass: 'text-lime-800',
   },
   latin: {
     id: 'latin',
@@ -259,12 +270,23 @@ export const LANGUAGES: Record<LanguageId, ColorGroupMeta> = {
     id: 'kashmiri',
     label: 'Kashmiri & Dogri',
     shortLabel: 'Kashmiri',
-    description: 'Spoken across Jammu & Kashmir (with Ladakhi spoken in Ladakh)',
+    description: 'Spoken across Jammu & Kashmir',
     swatchHex: '#0369A1',
     fillHex: '#BAE6FD',
     hoverHex: '#38BDF8',
     strokeHex: '#0369A1',
     textClass: 'text-sky-800',
+  },
+  ladakhi: {
+    id: 'ladakhi',
+    label: 'Ladakhi (Bhoti)',
+    shortLabel: 'Ladakhi',
+    description: 'Spoken across Leh and Ladakh; closely related to Tibetan',
+    swatchHex: '#92400E',
+    fillHex: '#F5DFBB',
+    hoverHex: '#EBC381',
+    strokeHex: '#92400E',
+    textClass: 'text-amber-900',
   },
   bengali: {
     id: 'bengali',
@@ -442,6 +464,17 @@ export const LANGUAGES: Record<LanguageId, ColorGroupMeta> = {
     strokeHex: '#3730A3',
     textClass: 'text-indigo-900',
   },
+  burmese: {
+    id: 'burmese',
+    label: 'Burmese',
+    shortLabel: 'Burmese',
+    description: 'National language of Myanmar; written in a rounded Brahmi-derived script',
+    swatchHex: '#2E7D32',
+    fillHex: '#C8E6C9',
+    hoverHex: '#81C784',
+    strokeHex: '#2E7D32',
+    textClass: 'text-green-800',
+  },
 };
 
 export const RELIGIONS: Record<ReligionId, ColorGroupMeta> = {
@@ -488,7 +521,7 @@ export const RELIGIONS: Record<ReligionId, ColorGroupMeta> = {
   buddhism: {
     id: 'buddhism',
     label: 'Buddhism',
-    description: 'Majority in Sri Lanka and Bhutan; prominent in Ladakh and Sikkim',
+    description: 'Majority in Sri Lanka, Bhutan, and Myanmar; prominent in Ladakh and Sikkim',
     swatchHex: '#1D4ED8',
     fillHex: '#BFDBFE',
     hoverHex: '#60A5FA',
@@ -501,6 +534,7 @@ export interface IndiaRegion {
   id: string; // matches @svg-maps/india location id
   name: string;
   hindiName: string;
+  nativeName: string;
   kind: 'State' | 'Union Territory';
   capital: string;
   primaryLanguage: LanguageId;
@@ -519,6 +553,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'ap',
     name: 'Andhra Pradesh',
     hindiName: 'आंध्र प्रदेश',
+    nativeName: 'ఆంధ్రప్రదేశ్',
     kind: 'State',
     capital: 'Amaravati',
     primaryLanguage: 'telugu',
@@ -534,6 +569,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'ar',
     name: 'Arunachal Pradesh',
     hindiName: 'अरुणाचल प्रदेश',
+    nativeName: 'Arunachal Pradesh',
     kind: 'State',
     capital: 'Itanagar',
     primaryLanguage: 'nyishi-adi',
@@ -550,6 +586,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'as',
     name: 'Assam',
     hindiName: 'असम',
+    nativeName: 'অসম',
     kind: 'State',
     capital: 'Dispur',
     primaryLanguage: 'assamese',
@@ -565,6 +602,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'br',
     name: 'Bihar',
     hindiName: 'बिहार',
+    nativeName: 'बिहार',
     kind: 'State',
     capital: 'Patna',
     primaryLanguage: 'hindi',
@@ -579,6 +617,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'ct',
     name: 'Chhattisgarh',
     hindiName: 'छत्तीसगढ़',
+    nativeName: 'छत्तीसगढ़',
     kind: 'State',
     capital: 'Raipur',
     primaryLanguage: 'hindi',
@@ -594,6 +633,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'ga',
     name: 'Goa',
     hindiName: 'गोवा',
+    nativeName: 'गोंय',
     kind: 'State',
     capital: 'Panaji',
     primaryLanguage: 'konkani',
@@ -608,6 +648,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'gj',
     name: 'Gujarat',
     hindiName: 'गुजरात',
+    nativeName: 'ગુજરાત',
     kind: 'State',
     capital: 'Gandhinagar',
     primaryLanguage: 'gujarati',
@@ -622,6 +663,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'hr',
     name: 'Haryana',
     hindiName: 'हरियाणा',
+    nativeName: 'हरियाणा',
     kind: 'State',
     capital: 'Chandigarh',
     primaryLanguage: 'hindi',
@@ -636,6 +678,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'hp',
     name: 'Himachal Pradesh',
     hindiName: 'हिमाचल प्रदेश',
+    nativeName: 'हिमाचल प्रदेश',
     kind: 'State',
     capital: 'Shimla',
     primaryLanguage: 'hindi',
@@ -651,6 +694,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'jh',
     name: 'Jharkhand',
     hindiName: 'झारखंड',
+    nativeName: 'झारखंड',
     kind: 'State',
     capital: 'Ranchi',
     primaryLanguage: 'hindi',
@@ -666,6 +710,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'ka',
     name: 'Karnataka',
     hindiName: 'कर्नाटक',
+    nativeName: 'ಕರ್ನಾಟಕ',
     kind: 'State',
     capital: 'Bengaluru',
     primaryLanguage: 'kannada',
@@ -680,6 +725,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'kl',
     name: 'Kerala',
     hindiName: 'केरल',
+    nativeName: 'കേരളം',
     kind: 'State',
     capital: 'Thiruvananthapuram',
     primaryLanguage: 'malayalam',
@@ -694,6 +740,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'mp',
     name: 'Madhya Pradesh',
     hindiName: 'मध्य प्रदेश',
+    nativeName: 'मध्य प्रदेश',
     kind: 'State',
     capital: 'Bhopal',
     primaryLanguage: 'hindi',
@@ -708,6 +755,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'mh',
     name: 'Maharashtra',
     hindiName: 'महाराष्ट्र',
+    nativeName: 'महाराष्ट्र',
     kind: 'State',
     capital: 'Mumbai',
     primaryLanguage: 'marathi',
@@ -722,6 +770,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'mn',
     name: 'Manipur',
     hindiName: 'मणिपुर',
+    nativeName: 'ꯃꯅꯤꯄꯨꯔ',
     kind: 'State',
     capital: 'Imphal',
     primaryLanguage: 'meitei',
@@ -737,6 +786,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'ml',
     name: 'Meghalaya',
     hindiName: 'मेघालय',
+    nativeName: 'Meghalaya',
     kind: 'State',
     capital: 'Shillong',
     primaryLanguage: 'khasi',
@@ -751,6 +801,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'mz',
     name: 'Mizoram',
     hindiName: 'मिज़ोरम',
+    nativeName: 'Mizoram',
     kind: 'State',
     capital: 'Aizawl',
     primaryLanguage: 'mizo',
@@ -765,6 +816,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'nl',
     name: 'Nagaland',
     hindiName: 'नागालैंड',
+    nativeName: 'Nagaland',
     kind: 'State',
     capital: 'Kohima',
     primaryLanguage: 'nagamese',
@@ -780,6 +832,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'or',
     name: 'Odisha',
     hindiName: 'ओडिशा',
+    nativeName: 'ଓଡ଼ିଶା',
     kind: 'State',
     capital: 'Bhubaneswar',
     primaryLanguage: 'odia',
@@ -794,6 +847,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'pb',
     name: 'Punjab',
     hindiName: 'पंजाब',
+    nativeName: 'ਪੰਜਾਬ',
     kind: 'State',
     capital: 'Chandigarh',
     primaryLanguage: 'punjabi',
@@ -808,6 +862,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'rj',
     name: 'Rajasthan',
     hindiName: 'राजस्थान',
+    nativeName: 'राजस्थान',
     kind: 'State',
     capital: 'Jaipur',
     primaryLanguage: 'hindi',
@@ -822,6 +877,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'sk',
     name: 'Sikkim',
     hindiName: 'सिक्किम',
+    nativeName: 'सिक्किम',
     kind: 'State',
     capital: 'Gangtok',
     primaryLanguage: 'nepali',
@@ -836,6 +892,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'tn',
     name: 'Tamil Nadu',
     hindiName: 'तमिलनाडु',
+    nativeName: 'தமிழ்நாடு',
     kind: 'State',
     capital: 'Chennai',
     primaryLanguage: 'tamil',
@@ -850,6 +907,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'tg',
     name: 'Telangana',
     hindiName: 'तेलंगाना',
+    nativeName: 'తెలంగాణ',
     kind: 'State',
     capital: 'Hyderabad',
     primaryLanguage: 'telugu',
@@ -864,6 +922,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'tr',
     name: 'Tripura',
     hindiName: 'त्रिपुरा',
+    nativeName: 'ত্রিপুরা',
     kind: 'State',
     capital: 'Agartala',
     primaryLanguage: 'bengali',
@@ -878,6 +937,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'up',
     name: 'Uttar Pradesh',
     hindiName: 'उत्तर प्रदेश',
+    nativeName: 'उत्तर प्रदेश',
     kind: 'State',
     capital: 'Lucknow',
     primaryLanguage: 'hindi',
@@ -892,6 +952,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'ut',
     name: 'Uttarakhand',
     hindiName: 'उत्तराखंड',
+    nativeName: 'उत्तराखंड',
     kind: 'State',
     capital: 'Dehradun',
     primaryLanguage: 'hindi',
@@ -906,6 +967,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'wb',
     name: 'West Bengal',
     hindiName: 'पश्चिम बंगाल',
+    nativeName: 'পশ্চিমবঙ্গ',
     kind: 'State',
     capital: 'Kolkata',
     primaryLanguage: 'bengali',
@@ -920,6 +982,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'an',
     name: 'Andaman and Nicobar Islands',
     hindiName: 'अंडमान और निकोबार',
+    nativeName: 'अंडमान और निकोबार',
     kind: 'Union Territory',
     capital: 'Sri Vijaya Puram (Port Blair)',
     primaryLanguage: 'hindi',
@@ -934,6 +997,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'ch',
     name: 'Chandigarh',
     hindiName: 'चंडीगढ़',
+    nativeName: 'चंडीगढ़',
     kind: 'Union Territory',
     capital: 'Chandigarh',
     primaryLanguage: 'hindi',
@@ -948,6 +1012,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'dn',
     name: 'Dadra and Nagar Haveli',
     hindiName: 'दादरा और नगर हवेली',
+    nativeName: 'દાદરા અને નગર હવેલી',
     kind: 'Union Territory',
     capital: 'Daman (joint UT)',
     primaryLanguage: 'gujarati',
@@ -962,6 +1027,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'dd',
     name: 'Daman and Diu',
     hindiName: 'दमन और दीव',
+    nativeName: 'દમણ અને દીવ',
     kind: 'Union Territory',
     capital: 'Daman (joint UT)',
     primaryLanguage: 'gujarati',
@@ -976,6 +1042,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'dl',
     name: 'Delhi (NCT)',
     hindiName: 'दिल्ली',
+    nativeName: 'दिल्ली',
     kind: 'Union Territory',
     capital: 'New Delhi',
     primaryLanguage: 'hindi',
@@ -988,24 +1055,43 @@ export const INDIA_REGIONS: IndiaRegion[] = [
   },
   {
     id: 'jk',
-    name: 'Jammu & Kashmir (incl. Ladakh)',
-    hindiName: 'जम्मू-कश्मीर और लद्दाख',
+    name: 'Jammu & Kashmir',
+    hindiName: 'जम्मू और कश्मीर',
+    nativeName: 'جموں و کشمیر',
     kind: 'Union Territory',
-    capital: 'Srinagar / Jammu (Leh in Ladakh)',
+    capital: 'Srinagar (summer) / Jammu (winter)',
     primaryLanguage: 'kashmiri',
     scriptBase: 'perso-arabic',
-    primaryLanguages: 'Kashmiri, Dogri, Urdu, Hindi, English (Ladakhi in Ladakh)',
-    secondaryLanguages: 'Urdu is an official administrative link alongside Kashmiri, Dogri, and Ladakhi.',
-    scriptNote: 'Devanagari (Dogri, Hindi), Perso-Arabic (Kashmiri, Urdu), and Tibetan (Ladakhi).',
+    primaryLanguages: 'Kashmiri, Dogri, Urdu, Hindi, English',
+    secondaryLanguages: 'Urdu serves as an official link language; Dogri is widely spoken in the Jammu division.',
+    scriptNote: 'Perso-Arabic (Kashmiri, Urdu) and Devanagari (Dogri, Hindi).',
     majorityReligion: 'islam',
-    religionLabel: 'Islam majority (J&K & Ladakh)',
-    religionsPracticed: 'J&K: Islam (~68%), Hinduism (~28%) · Ladakh: Islam (~46%), Buddhism (~40%)',
-    contextNote: 'Northernmost region; reorganized in 2019 into two separate Union Territories: Jammu & Kashmir and Ladakh.',
+    religionLabel: 'Islam majority',
+    religionsPracticed: 'Islam (~68%), Hinduism (~28%), Sikhism (~2%)',
+    contextNote: 'Union Territory formed in 2019; home to the Kashmir Valley, Jammu plains, and centuries of Kashmiri-Dogri heritage.',
+  },
+  {
+    id: 'la',
+    name: 'Ladakh',
+    hindiName: 'लद्दाख',
+    nativeName: 'ལ་དྭགས',
+    kind: 'Union Territory',
+    capital: 'Leh',
+    primaryLanguage: 'ladakhi',
+    scriptBase: 'tibetan',
+    primaryLanguages: 'Ladakhi (Bhoti), Balti, Purgi, Hindi, English',
+    secondaryLanguages: 'Hindi and Urdu serve as administrative and travel link languages across Leh and Kargil.',
+    scriptNote: 'Tibetan (Bhoti) script for Ladakhi; Perso-Arabic script for Balti and Purgi.',
+    majorityReligion: 'islam',
+    religionLabel: 'Islam (~46%) & Buddhism (~40%)',
+    religionsPracticed: 'Islam (~46%), Buddhism (~40%), Hinduism (~12%)',
+    contextNote: 'High-altitude Union Territory formed in 2019; bridges Tibetan Buddhist monasteries in Leh with Balti and Purgi culture in Kargil.',
   },
   {
     id: 'ld',
     name: 'Lakshadweep',
     hindiName: 'लक्षद्वीप',
+    nativeName: 'ലക്ഷദ്വീപ്',
     kind: 'Union Territory',
     capital: 'Kavaratti',
     primaryLanguage: 'malayalam',
@@ -1021,6 +1107,7 @@ export const INDIA_REGIONS: IndiaRegion[] = [
     id: 'py',
     name: 'Puducherry',
     hindiName: 'पुदुच्चेरी',
+    nativeName: 'புதுச்சேரி',
     kind: 'Union Territory',
     capital: 'Puducherry',
     primaryLanguage: 'tamil',
@@ -1041,6 +1128,7 @@ export interface OriginCountry {
   isoId: string;
   name: string;
   hindiName: string;
+  nativeName: string;
   coordinates: [number, number]; // [lon, lat]
   labelOffset?: [number, number];
   primaryLanguage: LanguageId;
@@ -1058,6 +1146,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     isoId: '356',
     name: 'India',
     hindiName: 'भारत',
+    nativeName: 'भारत',
     coordinates: [79.0, 21.8],
     primaryLanguage: 'hindi',
     scriptBase: 'devanagari',
@@ -1072,6 +1161,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     isoId: '586',
     name: 'Pakistan',
     hindiName: 'पाकिस्तान',
+    nativeName: 'پاکستان',
     coordinates: [69.4, 30.2],
     primaryLanguage: 'urdu',
     scriptBase: 'perso-arabic',
@@ -1086,6 +1176,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     isoId: '050',
     name: 'Bangladesh',
     hindiName: 'बांग्लादेश',
+    nativeName: 'বাংলাদেশ',
     coordinates: [90.3, 23.8],
     labelOffset: [16, 12],
     primaryLanguage: 'bengali',
@@ -1101,6 +1192,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     isoId: '524',
     name: 'Nepal',
     hindiName: 'नेपाल',
+    nativeName: 'नेपाल',
     coordinates: [84.1, 28.4],
     labelOffset: [0, -14],
     primaryLanguage: 'nepali',
@@ -1116,6 +1208,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     isoId: '064',
     name: 'Bhutan',
     hindiName: 'भूटान',
+    nativeName: 'འབྲུག་ཡུལ',
     coordinates: [90.5, 27.45],
     labelOffset: [18, -10],
     primaryLanguage: 'dzongkha',
@@ -1131,6 +1224,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     isoId: '144',
     name: 'Sri Lanka',
     hindiName: 'श्रीलंका',
+    nativeName: 'ශ්‍රී ලංකාව',
     coordinates: [80.7, 7.6],
     labelOffset: [22, 6],
     primaryLanguage: 'sinhala',
@@ -1147,6 +1241,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     isoId: '462',
     name: 'Maldives',
     hindiName: 'मालदीव',
+    nativeName: 'ދިވެހިރާއްޖެ',
     coordinates: [73.2, 3.3],
     labelOffset: [-12, 3],
     primaryLanguage: 'dhivehi',
@@ -1162,6 +1257,7 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     isoId: '004',
     name: 'Afghanistan',
     hindiName: 'अफ़ग़ानिस्तान',
+    nativeName: 'افغانستان',
     coordinates: [66.2, 34.1],
     labelOffset: [-12, -12],
     primaryLanguage: 'dari-pashto',
@@ -1172,6 +1268,25 @@ export const SHARED_ORIGIN_COUNTRIES: OriginCountry[] = [
     religionsPracticed: 'Islam (majority), small Sikh and Hindu communities historically',
     sharedOrigin:
       'Crossroads of the ancient Gandhara civilization, the Maurya Empire, and later the Mughal Empire, bridging Central Asia and India.',
+  },
+  {
+    isoId: '104',
+    name: 'Myanmar',
+    hindiName: 'म्यांमार',
+    nativeName: 'မြန်မာ',
+    coordinates: [96.0, 21.8],
+    labelOffset: [10, 2],
+    primaryLanguage: 'burmese',
+    scriptBase: 'myanmar',
+    primaryLanguages: 'Burmese (official); Shan, Karen, Kachin, Chin, Mon, Rakhine',
+    secondaryLanguages:
+      'Bordering states in northeast India (Nagaland, Manipur, and Mizoram) share close cultural and linguistic ties across the hills.',
+    scriptNote:
+      'Myanmar script — a rounded abugida descended from ancient Indian Brahmi script (via Pallava and Mon).',
+    majorityReligion: 'buddhism',
+    religionsPracticed: 'Buddhism (~88%), Christianity (~6%), Islam (~4%), Hinduism (~1%)',
+    sharedOrigin:
+      'Administered as part of British India until 1937 and deeply connected to India for centuries through Theravada Buddhism, Pali scholarship, and Brahmi-derived writing.',
   },
 ];
 
