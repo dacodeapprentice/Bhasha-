@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChartsMapsSchemesView } from './components/ChartsMapsSchemesView';
+import { DEFAULT_DIACRITICS_STATE } from './components/DiacriticsScheme';
 import { HeaderNav } from './components/HeaderNav';
 import { LinguisticsChapter } from './components/LinguisticsChapter';
 import { DEFAULT_SHARED_ORIGINS_STATE } from './components/SharedOriginsScheme';
@@ -13,6 +14,7 @@ export default function App() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [resourceState, setResourceState] = useState<StudyResourceStateMap>({
     'india-shared-origins-map': DEFAULT_SHARED_ORIGINS_STATE,
+    'diacritics-scheme': DEFAULT_DIACRITICS_STATE,
   });
 
   const handleSelectChapter = (id: ChapterId, sectionId?: string) => {
@@ -66,7 +68,12 @@ export default function App() {
             onResourceStateChange={setResourceState}
           />
         ) : activeChapter === 'linguistics' ? (
-          <LinguisticsChapter onSelectChapter={handleSelectChapter} />
+          <LinguisticsChapter
+            onSelectChapter={handleSelectChapter}
+            onSelectResources={handleSelectResources}
+            resourceState={resourceState}
+            onResourceStateChange={setResourceState}
+          />
         ) : (
           <WelcomeChapter
             onSelectChapter={handleSelectChapter}

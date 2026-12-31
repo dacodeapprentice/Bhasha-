@@ -2,12 +2,17 @@ import { type Dispatch, type SetStateAction } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { StudyResourceId } from '../data/navigation';
 import {
+  DiacriticsScheme,
+  DiacriticsViewState,
+} from './DiacriticsScheme';
+import {
   SharedOriginsScheme,
   SharedOriginsViewState,
 } from './SharedOriginsScheme';
 
 export interface StudyResourceStateMap {
   'india-shared-origins-map': SharedOriginsViewState;
+  'diacritics-scheme': DiacriticsViewState;
 }
 
 interface StudyResourceSectionProps {
@@ -20,6 +25,7 @@ interface StudyResourceSectionProps {
   onResourceStateChange: Dispatch<SetStateAction<StudyResourceStateMap>>;
   linkLabel?: string;
   onLinkClick?: () => void;
+  children?: React.ReactNode;
 }
 
 export function StudyResourceSection({
@@ -32,6 +38,7 @@ export function StudyResourceSection({
   onResourceStateChange,
   linkLabel,
   onLinkClick,
+  children,
 }: StudyResourceSectionProps) {
   const headingId = `${id}-heading`;
 
@@ -43,6 +50,18 @@ export function StudyResourceSection({
       'india-shared-origins-map':
         typeof updater === 'function'
           ? updater(prev['india-shared-origins-map'])
+          : updater,
+    }));
+  };
+
+  const setDiacriticsState: Dispatch<SetStateAction<DiacriticsViewState>> = (
+    updater
+  ) => {
+    onResourceStateChange((prev) => ({
+      ...prev,
+      'diacritics-scheme':
+        typeof updater === 'function'
+          ? updater(prev['diacritics-scheme'])
           : updater,
     }));
   };
@@ -76,8 +95,9 @@ export function StudyResourceSection({
           )}
         </div>
 
-        <div className="max-w-[65ch] text-base leading-relaxed text-slate-700 sm:text-[1.0625rem] lg:col-span-8">
+        <div className="max-w-[65ch] space-y-4 text-base leading-relaxed text-slate-700 sm:text-[1.0625rem] lg:col-span-8">
           <p>{summary}</p>
+          {children}
         </div>
       </div>
 
@@ -85,6 +105,13 @@ export function StudyResourceSection({
         <SharedOriginsScheme
           state={resourceState['india-shared-origins-map']}
           onStateChange={setSharedOriginsState}
+        />
+      )}
+
+      {resourceId === 'diacritics-scheme' && (
+        <DiacriticsScheme
+          state={resourceState['diacritics-scheme']}
+          onStateChange={setDiacriticsState}
         />
       )}
     </section>

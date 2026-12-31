@@ -20,7 +20,7 @@ export interface ChapterMeta {
   status: 'available' | 'upcoming';
 }
 
-export type StudyResourceId = 'india-shared-origins-map';
+export type StudyResourceId = 'india-shared-origins-map' | 'diacritics-scheme';
 
 export interface ChapterSectionResource {
   id: StudyResourceId;
@@ -104,6 +104,17 @@ export const CHAPTER_SECTIONS: Record<ChapterId, ChapterSectionLink[]> = {
       title: 'Why Linguistics Helps',
       summary:
         'A brief look at how a few basic language ideas make Hindi sounds and grammar feel logical instead of random.',
+    },
+    {
+      id: 'ch2-diacritic-code',
+      number: '02.',
+      title: 'Diacritic Code & Marks',
+      summary:
+        'What diacritic marks are, why they were invented, their purpose in pronunciation, and a visual scheme of the most common marks worldwide and in Hindi (IAST).',
+      resource: {
+        id: 'diacritics-scheme',
+        kind: 'Chart & Scheme',
+      },
     },
   ],
 };
