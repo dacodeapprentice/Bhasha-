@@ -155,7 +155,7 @@ export const CHAPTER_SECTIONS: Record<ChapterId, ChapterSectionLink[]> = {
   ],
 };
 
-export type AppView = 'chapter' | 'resources';
+export type AppView = 'chapter' | 'resources' | 'links';
 
 export interface ReferenceItem {
   id: StudyResourceId;

@@ -9,6 +9,7 @@ import {
   PartId,
   REFERENCE_ITEMS,
 } from '../data/navigation';
+import { SOURCE_CATEGORIES } from '../data/sources';
 import { BookSearch } from './BookSearch';
 
 interface HeaderNavProps {
@@ -16,6 +17,7 @@ interface HeaderNavProps {
   activeChapter: ChapterId;
   onSelectChapter: (id: ChapterId, sectionId?: string) => void;
   onSelectResources: (domId?: string) => void;
+  onSelectLinks: (domId?: string) => void;
   isDrawerOpen: boolean;
   onOpenDrawer: () => void;
   onCloseDrawer: () => void;
@@ -26,6 +28,7 @@ export function HeaderNav({
   activeChapter,
   onSelectChapter,
   onSelectResources,
+  onSelectLinks,
   isDrawerOpen,
   onOpenDrawer,
   onCloseDrawer,
@@ -108,6 +111,7 @@ export function HeaderNav({
   };
 
   const isResourcesActive = activeView === 'resources';
+  const isLinksActive = activeView === 'links';
 
   return (
     <>
@@ -300,6 +304,42 @@ export function HeaderNav({
               >
                 <div className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-lg">
                   Charts, Maps &amp; Schemes
+                </div>
+              </div>
+            </div>
+
+            <div className="group relative min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenPartId(null);
+                  onSelectLinks();
+                }}
+                aria-current={isLinksActive ? 'page' : undefined}
+                className={`relative flex h-11 w-full min-w-0 items-center justify-center rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 hover:bg-slate-100/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                  isLinksActive
+                    ? 'text-teal-800'
+                    : 'text-slate-700 hover:text-slate-950'
+                }`}
+              >
+                <span className="min-w-0 truncate">
+                  Links, Documents &amp; Resources
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-2.5 bottom-1.5 h-0.5 bg-teal-700 transition-opacity duration-150 ${
+                    isLinksActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </button>
+
+              {/* Hover tooltip revealing the full label when truncated */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-full z-50 pt-2 opacity-0 -translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none"
+              >
+                <div className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-lg">
+                  Links, Documents &amp; Resources
                 </div>
               </div>
             </div>
@@ -535,6 +575,54 @@ export function HeaderNav({
                           {item.number}
                         </span>
                         <span className="text-slate-600">{item.title}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <section
+                aria-label="Links, Documents & Resources"
+                className="border-t border-slate-200 pt-4"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectLinks();
+                    onCloseDrawer();
+                  }}
+                  aria-current={isLinksActive ? 'page' : undefined}
+                  className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                    isLinksActive
+                      ? 'bg-teal-50/80 text-teal-900'
+                      : 'bg-slate-50 text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-teal-800">
+                      Sources &amp; Bibliography
+                    </p>
+                    <p className="truncate font-display text-sm font-semibold">
+                      Links, Documents &amp; Resources
+                    </p>
+                  </div>
+                </button>
+
+                <ol className="mt-2 ml-3 space-y-0.5">
+                  {SOURCE_CATEGORIES.map((category) => (
+                    <li key={category.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectLinks(category.domId);
+                          onCloseDrawer();
+                        }}
+                        className="flex min-h-[36px] w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors duration-150 hover:bg-slate-50 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                      >
+                        <span className="font-mono tabular-nums text-slate-400 shrink-0">
+                          {category.number}
+                        </span>
+                        <span className="text-slate-600">{category.title}</span>
                       </button>
                     </li>
                   ))}

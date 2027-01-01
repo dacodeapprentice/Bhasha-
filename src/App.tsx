@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChartsMapsSchemesView } from './components/ChartsMapsSchemesView';
 import { DEFAULT_DIACRITICS_STATE } from './components/DiacriticsScheme';
 import { HeaderNav } from './components/HeaderNav';
+import { LinksDocumentsResourcesView } from './components/LinksDocumentsResourcesView';
 import { LinguisticsChapter } from './components/LinguisticsChapter';
 import { DEFAULT_PHONETIC_STATE } from './components/PhoneticCodeScheme';
 import { DEFAULT_SHARED_ORIGINS_STATE } from './components/SharedOriginsScheme';
@@ -50,6 +51,21 @@ export default function App() {
     }
   };
 
+  const handleSelectLinks = (domId?: string) => {
+    setActiveView('links');
+
+    if (domId) {
+      window.setTimeout(() => {
+        const element = document.getElementById(domId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <HeaderNav
@@ -57,6 +73,7 @@ export default function App() {
         activeChapter={activeChapter}
         onSelectChapter={handleSelectChapter}
         onSelectResources={handleSelectResources}
+        onSelectLinks={handleSelectLinks}
         isDrawerOpen={isDrawerOpen}
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onCloseDrawer={() => setIsDrawerOpen(false)}
@@ -69,6 +86,8 @@ export default function App() {
             resourceState={resourceState}
             onResourceStateChange={setResourceState}
           />
+        ) : activeView === 'links' ? (
+          <LinksDocumentsResourcesView onSelectChapter={handleSelectChapter} />
         ) : activeChapter === 'linguistics' ? (
           <LinguisticsChapter
             onSelectChapter={handleSelectChapter}
@@ -123,6 +142,17 @@ export default function App() {
               }`}
             >
               Charts, Maps &amp; Schemes
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectLinks()}
+              className={`text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                activeView === 'links'
+                  ? 'text-teal-800'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Links, Documents &amp; Resources
             </button>
           </nav>
         </div>
