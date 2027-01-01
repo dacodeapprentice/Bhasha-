@@ -6,6 +6,10 @@ import {
   DiacriticsViewState,
 } from './DiacriticsScheme';
 import {
+  PhoneticCodeScheme,
+  PhoneticViewState,
+} from './PhoneticCodeScheme';
+import {
   SharedOriginsScheme,
   SharedOriginsViewState,
 } from './SharedOriginsScheme';
@@ -13,6 +17,7 @@ import {
 export interface StudyResourceStateMap {
   'india-shared-origins-map': SharedOriginsViewState;
   'diacritics-scheme': DiacriticsViewState;
+  'phonetic-code-scheme': PhoneticViewState;
 }
 
 interface StudyResourceSectionProps {
@@ -66,6 +71,18 @@ export function StudyResourceSection({
     }));
   };
 
+  const setPhoneticState: Dispatch<SetStateAction<PhoneticViewState>> = (
+    updater
+  ) => {
+    onResourceStateChange((prev) => ({
+      ...prev,
+      'phonetic-code-scheme':
+        typeof updater === 'function'
+          ? updater(prev['phonetic-code-scheme'])
+          : updater,
+    }));
+  };
+
   return (
     <section
       id={id}
@@ -112,6 +129,13 @@ export function StudyResourceSection({
         <DiacriticsScheme
           state={resourceState['diacritics-scheme']}
           onStateChange={setDiacriticsState}
+        />
+      )}
+
+      {resourceId === 'phonetic-code-scheme' && (
+        <PhoneticCodeScheme
+          state={resourceState['phonetic-code-scheme']}
+          onStateChange={setPhoneticState}
         />
       )}
     </section>

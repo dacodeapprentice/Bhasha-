@@ -3,6 +3,7 @@ import { ChartsMapsSchemesView } from './components/ChartsMapsSchemesView';
 import { DEFAULT_DIACRITICS_STATE } from './components/DiacriticsScheme';
 import { HeaderNav } from './components/HeaderNav';
 import { LinguisticsChapter } from './components/LinguisticsChapter';
+import { DEFAULT_PHONETIC_STATE } from './components/PhoneticCodeScheme';
 import { DEFAULT_SHARED_ORIGINS_STATE } from './components/SharedOriginsScheme';
 import { type StudyResourceStateMap } from './components/StudyResource';
 import { WelcomeChapter } from './components/WelcomeChapter';
@@ -15,6 +16,7 @@ export default function App() {
   const [resourceState, setResourceState] = useState<StudyResourceStateMap>({
     'india-shared-origins-map': DEFAULT_SHARED_ORIGINS_STATE,
     'diacritics-scheme': DEFAULT_DIACRITICS_STATE,
+    'phonetic-code-scheme': DEFAULT_PHONETIC_STATE,
   });
 
   const handleSelectChapter = (id: ChapterId, sectionId?: string) => {

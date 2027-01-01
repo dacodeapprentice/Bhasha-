@@ -20,7 +20,10 @@ export interface ChapterMeta {
   status: 'available' | 'upcoming';
 }
 
-export type StudyResourceId = 'india-shared-origins-map' | 'diacritics-scheme';
+export type StudyResourceId =
+  | 'india-shared-origins-map'
+  | 'diacritics-scheme'
+  | 'phonetic-code-scheme';
 
 export interface ChapterSectionResource {
   id: StudyResourceId;
@@ -115,6 +118,31 @@ export const CHAPTER_SECTIONS: Record<ChapterId, ChapterSectionLink[]> = {
         id: 'diacritics-scheme',
         kind: 'Chart & Scheme',
       },
+    },
+    {
+      id: 'ch2-phonetic-code',
+      number: '03.',
+      title: 'Phonetic Code (IPA)',
+      summary:
+        'What the International Phonetic Alphabet (IPA) is, its origins and purpose, why it helps you pronounce Hindi accurately, and a lookup chart of the most used symbols.',
+      resource: {
+        id: 'phonetic-code-scheme',
+        kind: 'Chart & Scheme',
+      },
+    },
+    {
+      id: 'ch2-example-word',
+      number: '04.',
+      title: 'Putting It Together: One Example Word',
+      summary:
+        'A step-by-step reading of the Hindi word ठंडी (ṭhaṇḍī / /ʈʰəɳɖiː/, “cold”) decoded through both the diacritic chart and the phonetic chart.',
+    },
+    {
+      id: 'ch2-exercise',
+      number: '05.',
+      title: 'Quick Exercise: Read the Codes',
+      summary:
+        'Practice matching three Hindi words and their diacritic and phonetic codes to the description that best explains how each word is pronounced.',
     },
   ],
 };
