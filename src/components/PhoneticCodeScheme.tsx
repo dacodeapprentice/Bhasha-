@@ -569,6 +569,53 @@ const PHONETIC_ROWS: PhoneticRow[] = [
   },
 ];
 
+// Concise pronunciation cue displayed below each icon in the compact Cayley quick-lookup grid
+const PHONETIC_QUICK_CUES: Record<string, string> = {
+  'ipa-i-short': '“i” · sit',
+  'ipa-i-long': '“ee” · see',
+  'ipa-e-long': '“ay” · café',
+  'ipa-epsilon': '“eh” · bed',
+  'ipa-ash': '“a” · cat',
+  'ipa-schwa': '“uh” · about',
+  'ipa-a-long': '“aa” · father',
+  'ipa-u-short': '“u” · put',
+  'ipa-u-long': '“oo” · food',
+  'ipa-open-o': '“aw” · law',
+  'ipa-o-long': '“o” · go',
+  'ipa-p': '“p” · spin',
+  'ipa-b': '“b” · boat',
+  'ipa-dental-t': 'teeth “t”',
+  'ipa-dental-d': 'teeth “d”',
+  'ipa-retroflex-t': 'curl “t”',
+  'ipa-retroflex-d': 'curl “d”',
+  'ipa-k': '“k” · skip',
+  'ipa-g': 'hard “g”',
+  'ipa-ch': '“ch” · chair',
+  'ipa-j-affricate': '“j” · jam',
+  'ipa-m': '“m” · man',
+  'ipa-n': '“n” · nice',
+  'ipa-retroflex-n': 'curl “n”',
+  'ipa-ng': '“ng” · sing',
+  'ipa-tap-r': 'tap “r”',
+  'ipa-retroflex-flap': 'flick “ṛ”',
+  'ipa-l': '“l” · light',
+  'ipa-v': 'soft v/w',
+  'ipa-y': '“y” · yes',
+  'ipa-f': '“f” · fan',
+  'ipa-theta': '“th” · think',
+  'ipa-eth': '“th” · this',
+  'ipa-s': '“s” · sun',
+  'ipa-z': '“z” · zoo',
+  'ipa-sh': '“sh” · shoe',
+  'ipa-zh': '“s” · measure',
+  'ipa-voiced-h': '“h” · ahead',
+  'ipa-aspirated': 'puff · /pʰ/',
+  'ipa-breathy': 'sigh · /bʱ/',
+  'ipa-length': 'hold 2×',
+  'ipa-nasal': 'nasal · ã',
+  'ipa-stress': 'beat after',
+};
+
 function renderHighlightedCue(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
@@ -624,6 +671,27 @@ export function PhoneticCodeScheme({
     setViewState((prev) => ({ ...prev, selectedId: prev.selectedId === id ? '' : id }));
   const setQuery = (q: string) =>
     setViewState((prev) => ({ ...prev, query: q }));
+
+  const jumpToRow = (id: string) => {
+    setViewState((prev) => ({ ...prev, selectedId: id }));
+    const rowEl = document.getElementById(`phonetic-row-${id}`);
+    if (rowEl) {
+      rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  const quickSections = useMemo(() => {
+    const groups: Array<{ title: string; items: PhoneticRow[] }> = [];
+    for (const row of filteredRows) {
+      const last = groups[groups.length - 1];
+      if (!last || last.title !== row.section) {
+        groups.push({ title: row.section, items: [row] });
+      } else {
+        last.items.push(row);
+      }
+    }
+    return groups;
+  }, [filteredRows]);
 
   const vowelCount = PHONETIC_ROWS.filter((r) => r.category === 'vowels').length;
   const consonantCount = PHONETIC_ROWS.filter((r) => r.category === 'consonants').length;
@@ -721,10 +789,64 @@ export function PhoneticCodeScheme({
         </div>
       </div>
 
-      {/* Spreadsheet / Excel-Style Bordered Table */}
-      <div className="mt-5 overflow-hidden rounded-xl border border-slate-300 bg-white print:rounded-none">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+      {/* Compact Cayley-Style Quick-Lookup Grid */}
+      {quickSections.length > 0 && (
+        <div className="mt-5">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-[11px] font-semibold tracking-wide text-slate-600 uppercase">
+              Quick-Lookup Grid (Icon &amp; Pronunciation)
+            </p>
+            <p className="text-[11px] text-slate-500 print:hidden">
+              Click any cell to jump to its full entry below
+            </p>
+          </div>
+
+          <div className="overflow-hidden rounded-xl border-t border-l border-slate-300 bg-white print:rounded-none">
+            {quickSections.map((group) => (
+              <div key={`quick-${group.title}`}>
+                <div className="border-r border-b border-slate-200 bg-slate-100/80 px-2.5 py-1 text-[10.5px] font-semibold tracking-wide text-slate-600">
+                  {group.title}
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9">
+                  {group.items.map((row) => {
+                    const isSelected = selectedId === row.id;
+                    return (
+                      <button
+                        key={`cell-${row.id}`}
+                        type="button"
+                        onClick={() => jumpToRow(row.id)}
+                        aria-label={`/${row.symbol}/ ${row.name}: ${PHONETIC_QUICK_CUES[row.id] ?? ''}`}
+                        aria-pressed={isSelected}
+                        className={`flex min-h-[68px] flex-col items-center justify-center gap-1 border-r border-b border-slate-200 px-1.5 py-2 text-center transition-colors duration-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700 ${
+                          isSelected
+                            ? 'bg-teal-50/90 print:bg-white'
+                            : 'bg-white hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="font-ipa text-lg leading-none font-semibold text-teal-900">
+                          /{row.symbol}/
+                        </span>
+                        <span className="font-ipa text-[10px] leading-tight text-slate-600">
+                          {PHONETIC_QUICK_CUES[row.id] ?? row.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Spreadsheet / Excel-Style Bordered Detailed Table */}
+      <div className="mt-6">
+        <p className="mb-2 text-[11px] font-semibold tracking-wide text-slate-600 uppercase">
+          Detailed Reference List
+        </p>
+        <div className="overflow-hidden rounded-xl border border-slate-300 bg-white print:rounded-none">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-slate-300 bg-slate-100 text-[11px] font-semibold text-slate-700">
                 <th className="w-[72px] border-r border-slate-200 px-2 py-2.5 text-center whitespace-nowrap">
@@ -768,8 +890,9 @@ export function PhoneticCodeScheme({
                         </tr>
                       )}
                       <tr
+                        id={`phonetic-row-${row.id}`}
                         onClick={() => setSelectedId(row.id)}
-                        className={`cursor-pointer transition-colors duration-100 ${
+                        className={`scroll-mt-24 cursor-pointer transition-colors duration-100 ${
                           isSelected
                             ? 'bg-teal-50/90 print:bg-white'
                             : idx % 2 === 1
@@ -820,6 +943,7 @@ export function PhoneticCodeScheme({
               )}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </figure>

@@ -1,4 +1,4 @@
-export type PartId = 'introduction';
+export type PartId = 'introduction' | 'devanagari';
 
 export interface BookPart {
   id: PartId;
@@ -46,6 +46,14 @@ export const BOOK_PARTS: BookPart[] = [
     subtitle:
       'An orientation to this personal Hindi study book, why it exists, and how to move through it at a steady pace.',
     chapterIds: ['welcome', 'linguistics'],
+  },
+  {
+    id: 'devanagari',
+    number: 'Part II',
+    title: 'Devanagari, origins and evolution',
+    subtitle:
+      'Tracing where the Devanagari script came from and how its letters and forms evolved into modern Hindi.',
+    chapterIds: [],
   },
 ];
 

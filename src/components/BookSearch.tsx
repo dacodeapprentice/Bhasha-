@@ -288,7 +288,7 @@ export function BookSearch({
   return (
     <div
       ref={containerRef}
-      className="relative flex h-10 w-10 items-center justify-end shrink-0 xl:w-64"
+      className="relative flex h-10 w-10 items-center justify-end shrink-0 xl:w-52"
     >
       {/* Compact Search Trigger on < xl screens */}
       {!isCompactOpen && (

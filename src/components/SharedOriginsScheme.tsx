@@ -173,7 +173,7 @@ const INDIA_DETAIL_LABELS: Array<{
 ];
 
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 4.5;
+const MAX_ZOOM = 8;
 const REGIONAL_ZOOM_THRESHOLD = 1.55;
 const CLOSEUP_ZOOM_THRESHOLD = 2.25;
 
@@ -394,6 +394,13 @@ export function SharedOriginsScheme({
     startView: MapViewBox;
     moved: boolean;
   } | null>(null);
+  const pinchStateRef = useRef<{
+    startDist: number;
+    startMidSvgX: number;
+    startMidSvgY: number;
+    startView: MapViewBox;
+  } | null>(null);
+  const viewBoxRef = useRef<MapViewBox>(DEFAULT_SHARED_ORIGINS_STATE.viewBox);
   const suppressClickRef = useRef(false);
 
   const [internalState, setInternalState] = useState<SharedOriginsViewState>(
@@ -486,6 +493,7 @@ export function SharedOriginsScheme({
   } | null>(null);
 
   const zoom = MAP_WIDTH / viewBox.w;
+  viewBoxRef.current = viewBox;
   const isRegionalZoom = zoom >= REGIONAL_ZOOM_THRESHOLD;
   const isCloseupZoom = zoom >= CLOSEUP_ZOOM_THRESHOLD;
   // Scale down text/pins gently while zooming in so close-ups stay crisp instead of giant
@@ -532,7 +540,7 @@ export function SharedOriginsScheme({
     setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT });
   }, []);
 
-  // Non-passive wheel listener so scrolling over the map zooms right at the cursor without scrolling the page
+  // Non-passive wheel & two-finger touch pinch listeners so desktop scroll and mobile pinch zoom right at the focal point
   useEffect(() => {
     const el = mapStageRef.current;
     if (!el) return;
@@ -547,9 +555,91 @@ export function SharedOriginsScheme({
       zoomAround(zoomFactor, fx, fy);
     };
 
+    const getTouchMetrics = (touches: TouchList, rect: DOMRect) => {
+      const t1 = touches[0];
+      const t2 = touches[1];
+      const dx = t2.clientX - t1.clientX;
+      const dy = t2.clientY - t1.clientY;
+      const dist = Math.hypot(dx, dy);
+      const midFx = Math.max(
+        0,
+        Math.min(1, ((t1.clientX + t2.clientX) / 2 - rect.left) / rect.width)
+      );
+      const midFy = Math.max(
+        0,
+        Math.min(1, ((t1.clientY + t2.clientY) / 2 - rect.top) / rect.height)
+      );
+      return { dist, midFx, midFy };
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      // Cancel any in-progress single-finger drag before pinching
+      dragStateRef.current = null;
+      setIsDragging(false);
+      suppressClickRef.current = true;
+      event.preventDefault();
+
+      const { dist, midFx, midFy } = getTouchMetrics(event.touches, rect);
+      if (dist < 10) return;
+      const current = viewBoxRef.current;
+      pinchStateRef.current = {
+        startDist: dist,
+        startMidSvgX: current.x + midFx * current.w,
+        startMidSvgY: current.y + midFy * current.h,
+        startView: current,
+      };
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || !pinchStateRef.current) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      event.preventDefault();
+      const { dist, midFx, midFy } = getTouchMetrics(event.touches, rect);
+      if (dist < 10) return;
+
+      const pinch = pinchStateRef.current;
+      const scale = dist / pinch.startDist;
+      const minW = MAP_WIDTH / MAX_ZOOM;
+      const maxW = MAP_WIDTH / MIN_ZOOM;
+      const nextW = Math.max(minW, Math.min(maxW, pinch.startView.w / scale));
+      const nextH = (nextW / MAP_WIDTH) * MAP_HEIGHT;
+
+      setViewBox(
+        clampViewBox({
+          x: pinch.startMidSvgX - midFx * nextW,
+          y: pinch.startMidSvgY - midFy * nextH,
+          w: nextW,
+          h: nextH,
+        })
+      );
+    };
+
+    const handleTouchEnd = (event: TouchEvent) => {
+      if (event.touches.length < 2) {
+        pinchStateRef.current = null;
+      }
+    };
+
     el.addEventListener('wheel', handleWheel, { passive: false });
-    return () => el.removeEventListener('wheel', handleWheel);
-  }, [zoomAround]);
+    el.addEventListener('touchstart', handleTouchStart, { passive: false });
+    el.addEventListener('touchmove', handleTouchMove, { passive: false });
+    el.addEventListener('touchend', handleTouchEnd);
+    el.addEventListener('touchcancel', handleTouchEnd);
+
+    return () => {
+      el.removeEventListener('wheel', handleWheel);
+      el.removeEventListener('touchstart', handleTouchStart);
+      el.removeEventListener('touchmove', handleTouchMove);
+      el.removeEventListener('touchend', handleTouchEnd);
+      el.removeEventListener('touchcancel', handleTouchEnd);
+    };
+  }, [setViewBox, zoomAround]);
 
   const handleSelectFromMap = (key: string) => {
     if (suppressClickRef.current) {
@@ -687,14 +777,15 @@ export function SharedOriginsScheme({
         <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-sky-50/40 lg:col-span-7">
           <div
             ref={mapStageRef}
-            className={`relative w-full touch-none ${
+            className={`relative w-full ${
               zoom > 1.02
                 ? isDragging
-                  ? 'cursor-grabbing'
-                  : 'cursor-grab'
-                : 'cursor-default'
+                  ? 'touch-none cursor-grabbing'
+                  : 'touch-none cursor-grab'
+                : 'touch-pan-y cursor-default'
             }`}
             onPointerDown={(event) => {
+              if (pinchStateRef.current) return;
               if (event.button !== 0 || zoom <= 1.02) return;
               suppressClickRef.current = false;
               dragStateRef.current = {
@@ -716,6 +807,7 @@ export function SharedOriginsScheme({
                 });
               }
 
+              if (pinchStateRef.current) return;
               const drag = dragStateRef.current;
               if (!drag || drag.pointerId !== event.pointerId || !rect) return;
               const dx = event.clientX - drag.startX;
@@ -815,8 +907,8 @@ export function SharedOriginsScheme({
               {isCloseupZoom
                 ? 'Close-up: language & religion details · Drag to pan'
                 : isRegionalZoom
-                  ? 'Regional view: all states & UTs labeled · Scroll closer for more'
-                  : 'Scroll on map to zoom in for state & language details'}
+                  ? 'Regional view: all states & UTs labeled · Zoom closer for more'
+                  : 'Scroll or pinch on map to zoom in for state & language details'}
             </div>
 
             <svg
@@ -962,7 +1054,7 @@ export function SharedOriginsScheme({
                       d={loc.path}
                       fill="#0F172A"
                       stroke="#0F172A"
-                      strokeWidth={ISLAND_UT_IDS.has(loc.id) ? 3.5 : 7}
+                      strokeWidth={(ISLAND_UT_IDS.has(loc.id) ? 3.5 : 7) * invScale}
                       strokeLinejoin="round"
                     />
                   ))}
@@ -992,7 +1084,7 @@ export function SharedOriginsScheme({
                         fillOpacity={matchesFilter || isActive ? 1 : 0.25}
                         stroke={isActive ? '#0F172A' : stroke}
                         strokeOpacity={matchesFilter || isActive ? 1 : 0.35}
-                        strokeWidth={isActive ? 2.4 : 0.85}
+                        strokeWidth={(isActive ? 2.4 : 0.85) * invScale}
                         strokeLinejoin="round"
                         tabIndex={0}
                         role="button"

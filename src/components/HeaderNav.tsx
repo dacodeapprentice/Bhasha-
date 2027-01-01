@@ -30,25 +30,24 @@ export function HeaderNav({
   onOpenDrawer,
   onCloseDrawer,
 }: HeaderNavProps) {
-  const firstPart = BOOK_PARTS[0];
-  const [isSubmenuOpen, setIsSubmenuOpen] = useState(false);
-  const submenuRef = useRef<HTMLDivElement>(null);
+  const [openPartId, setOpenPartId] = useState<PartId | null>(null);
+  const partsNavRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!isSubmenuOpen) return;
+    if (!openPartId) return;
 
     const handleClickOutside = (event: MouseEvent) => {
       if (
-        submenuRef.current &&
-        !submenuRef.current.contains(event.target as Node)
+        partsNavRef.current &&
+        !partsNavRef.current.contains(event.target as Node)
       ) {
-        setIsSubmenuOpen(false);
+        setOpenPartId(null);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isSubmenuOpen]);
+  }, [openPartId]);
 
   const [expandedParts, setExpandedParts] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(BOOK_PARTS.map((part, idx) => [part.id, idx === 0]))
@@ -108,18 +107,12 @@ export function HeaderNav({
     }));
   };
 
-  const firstPartChapters = firstPart.chapterIds
-    .map((id) => CHAPTERS.find((c) => c.id === id))
-    .filter((c): c is (typeof CHAPTERS)[number] => Boolean(c));
-
-  const isFirstPartActive =
-    activeView === 'chapter' && firstPart.chapterIds.includes(activeChapter);
   const isResourcesActive = activeView === 'resources';
 
   return (
     <>
       <header className="sticky top-0 z-30 h-16 border-b border-slate-200 bg-slate-50/95 backdrop-blur-sm print:hidden">
-        <div className="mx-auto flex h-full max-w-[1200px] items-center gap-4 px-4 sm:gap-6 sm:px-8">
+        <div className="mx-auto flex h-full max-w-[1280px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
           {/* Left Hamburger Menu Trigger + Brand Wordmark + Left-Aligned Menus */}
           <div className="flex min-w-0 items-center gap-2 shrink-0">
             <button
@@ -144,128 +137,172 @@ export function HeaderNav({
             </a>
           </div>
 
-          {/* Left-Aligned Top Bar Menu (with generous breathing room from brand name) */}
+          {/* Top Bar Menu: equal-width columns automatically distributed by item count */}
           <nav
+            ref={partsNavRef}
             aria-label="Book navigation"
-            className="hidden md:flex items-center gap-2 md:ml-8 lg:ml-12"
+            className="hidden lg:grid min-w-0 flex-1 grid-flow-col auto-cols-[minmax(0,1fr)] items-center gap-1 lg:mx-3 xl:mx-5"
           >
-            <div
-              ref={submenuRef}
-              className="relative"
-              onMouseEnter={() => setIsSubmenuOpen(true)}
-              onMouseLeave={() => setIsSubmenuOpen(false)}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  setIsSubmenuOpen(false);
-                }
-              }}
-            >
+            {BOOK_PARTS.map((part) => {
+              const partChapters = part.chapterIds
+                .map((id) => CHAPTERS.find((c) => c.id === id))
+                .filter((c): c is (typeof CHAPTERS)[number] => Boolean(c));
+              const isPartActive =
+                activeView === 'chapter' &&
+                part.chapterIds.includes(activeChapter);
+              const isSubmenuOpen = openPartId === part.id;
+
+              return (
+                <div
+                  key={part.id}
+                  className="relative min-w-0"
+                  onMouseEnter={() => setOpenPartId(part.id)}
+                  onMouseLeave={() =>
+                    setOpenPartId((prev) => (prev === part.id ? null : prev))
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      setOpenPartId(null);
+                    }
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isSubmenuOpen}
+                    aria-haspopup="menu"
+                    onClick={() =>
+                      setOpenPartId((prev) =>
+                        prev === part.id ? null : part.id
+                      )
+                    }
+                    className={`group relative flex h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 hover:bg-slate-100/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                      isPartActive || isSubmenuOpen
+                        ? 'text-teal-800'
+                        : 'text-slate-700 hover:text-slate-950'
+                    }`}
+                  >
+                    <span className="min-w-0 truncate">{part.title}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-150 ${
+                        isSubmenuOpen ? 'rotate-180 text-teal-700' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-2.5 bottom-1.5 h-0.5 bg-teal-700 transition-opacity duration-150 ${
+                        isPartActive ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  </button>
+
+                  {/* Hoverable Dropdown Submenu: reveals full part title and chapters */}
+                  <div
+                    className={`absolute left-0 top-full z-50 w-80 max-w-[min(22rem,calc(100vw-2rem))] pt-2 transition-all duration-150 motion-reduce:transition-none ${
+                      isSubmenuOpen
+                        ? 'pointer-events-auto translate-y-0 opacity-100'
+                        : 'pointer-events-none -translate-y-1 opacity-0'
+                    }`}
+                  >
+                    <div
+                      role="menu"
+                      aria-label={`${part.title} chapters`}
+                      className="rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+                    >
+                      <div className="border-b border-slate-200 px-3 py-2 text-xs text-slate-500">
+                        <span className="block font-medium leading-snug text-slate-800">
+                          {part.number} · {part.title}
+                        </span>
+                      </div>
+
+                      {partChapters.length > 0 ? (
+                        <ol className="mt-1 divide-y divide-slate-100">
+                          {partChapters.map((chapter, idx) => {
+                            const isActive = activeChapter === chapter.id;
+                            const chapterNum = String(idx + 1).padStart(
+                              2,
+                              '0'
+                            );
+
+                            return (
+                              <li key={chapter.id} role="none">
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    onSelectChapter(chapter.id);
+                                    setOpenPartId(null);
+                                  }}
+                                  aria-current={isActive ? 'page' : undefined}
+                                  className={`flex min-h-[42px] w-full items-baseline gap-2.5 rounded-lg px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-teal-700 ${
+                                    isActive
+                                      ? 'bg-teal-50/80 text-teal-900'
+                                      : 'hover:bg-slate-50'
+                                  }`}
+                                >
+                                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
+                                    {chapterNum}
+                                  </span>
+                                  <span
+                                    className={`text-sm font-medium ${
+                                      isActive
+                                        ? 'text-teal-800'
+                                        : 'text-slate-900'
+                                    }`}
+                                  >
+                                    {chapter.title}
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      ) : (
+                        <p className="px-3 py-3 text-xs leading-relaxed text-slate-500">
+                          No chapters added yet.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            <div className="group relative min-w-0">
               <button
                 type="button"
-                aria-expanded={isSubmenuOpen}
-                aria-haspopup="menu"
-                onClick={() => setIsSubmenuOpen((prev) => !prev)}
-                className={`group relative inline-flex h-11 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-                  isFirstPartActive || isSubmenuOpen
+                onClick={() => {
+                  setOpenPartId(null);
+                  onSelectResources();
+                }}
+                aria-current={isResourcesActive ? 'page' : undefined}
+                className={`relative flex h-11 w-full min-w-0 items-center justify-center rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 hover:bg-slate-100/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                  isResourcesActive
                     ? 'text-teal-800'
                     : 'text-slate-700 hover:text-slate-950'
                 }`}
               >
-                <span>{firstPart.title}</span>
-                <ChevronDown
-                  className={`h-4 w-4 text-slate-500 transition-transform duration-150 ${
-                    isSubmenuOpen ? 'rotate-180 text-teal-700' : ''
-                  }`}
-                  aria-hidden="true"
-                />
+                <span className="min-w-0 truncate">
+                  Charts, Maps &amp; Schemes
+                </span>
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-3 bottom-1.5 h-0.5 bg-teal-700 transition-opacity duration-150 ${
-                    isFirstPartActive ? 'opacity-100' : 'opacity-0'
+                  className={`absolute inset-x-2.5 bottom-1.5 h-0.5 bg-teal-700 transition-opacity duration-150 ${
+                    isResourcesActive ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
               </button>
 
-              {/* Hoverable Dropdown Submenu (pt-2 bridges the gap so hover stays active) */}
+              {/* Hover tooltip revealing the full label when truncated */}
               <div
-                className={`absolute left-0 top-full z-50 w-80 pt-2 transition-all duration-150 motion-reduce:transition-none ${
-                  isSubmenuOpen
-                    ? 'pointer-events-auto translate-y-0 opacity-100'
-                    : 'pointer-events-none -translate-y-1 opacity-0'
-                }`}
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-full z-50 pt-2 opacity-0 -translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none"
               >
-                <div
-                  role="menu"
-                  aria-label={`${firstPart.title} chapters`}
-                  className="rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
-                >
-                  <div className="border-b border-slate-200 px-3 py-2 text-xs text-slate-500">
-                    <span className="font-medium text-slate-700">
-                      {firstPart.number} · {firstPart.title}
-                    </span>
-                  </div>
-
-                  <ol className="mt-1 divide-y divide-slate-100">
-                    {firstPartChapters.map((chapter, idx) => {
-                      const isActive = activeChapter === chapter.id;
-                      const chapterNum = String(idx + 1).padStart(2, '0');
-
-                      return (
-                        <li key={chapter.id} role="none">
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              onSelectChapter(chapter.id);
-                              setIsSubmenuOpen(false);
-                            }}
-                            aria-current={isActive ? 'page' : undefined}
-                            className={`flex min-h-[42px] w-full items-baseline gap-2.5 rounded-lg px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-teal-700 ${
-                              isActive
-                                ? 'bg-teal-50/80 text-teal-900'
-                                : 'hover:bg-slate-50'
-                            }`}
-                          >
-                            <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
-                              {chapterNum}
-                            </span>
-                            <span
-                              className={`text-sm font-medium ${
-                                isActive ? 'text-teal-800' : 'text-slate-900'
-                              }`}
-                            >
-                              {chapter.title}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
+                <div className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-lg">
+                  Charts, Maps &amp; Schemes
                 </div>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsSubmenuOpen(false);
-                onSelectResources();
-              }}
-              aria-current={isResourcesActive ? 'page' : undefined}
-              className={`relative inline-flex h-11 items-center rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-                isResourcesActive
-                  ? 'text-teal-800'
-                  : 'text-slate-700 hover:text-slate-950'
-              }`}
-            >
-              <span>Charts, Maps &amp; Schemes</span>
-              <span
-                aria-hidden="true"
-                className={`absolute inset-x-3 bottom-1.5 h-0.5 bg-teal-700 transition-opacity duration-150 ${
-                  isResourcesActive ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-            </button>
           </nav>
 
           {/* Right Top Bar Live Search */}
@@ -366,83 +403,92 @@ export function HeaderNav({
                       />
                     </button>
 
-                    {isPartExpanded && (
-                      <ol className="mt-2 divide-y divide-slate-200 pl-2">
-                        {partChapters.map((chapter, idx) => {
-                          const isActive = activeChapter === chapter.id;
-                          const isExpanded = expandedChapters[chapter.id];
-                          const chapterNum = String(idx + 1).padStart(2, '0');
-                          const sections = CHAPTER_SECTIONS[chapter.id];
+                    {isPartExpanded &&
+                      (partChapters.length > 0 ? (
+                        <ol className="mt-2 divide-y divide-slate-200 pl-2">
+                          {partChapters.map((chapter, idx) => {
+                            const isActive = activeChapter === chapter.id;
+                            const isExpanded = expandedChapters[chapter.id];
+                            const chapterNum = String(idx + 1).padStart(2, '0');
+                            const sections = CHAPTER_SECTIONS[chapter.id];
 
-                          return (
-                            <li key={chapter.id} className="py-2">
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => handleDrawerChapterClick(chapter.id)}
-                                  aria-current={isActive ? 'page' : undefined}
-                                  className="group flex min-h-[44px] flex-1 items-baseline gap-2.5 rounded-md px-1.5 py-2 text-left transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
-                                >
-                                  <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
-                                    {chapterNum}
-                                  </span>
-                                  <span
-                                    className={`text-sm font-medium transition-colors duration-150 ${
-                                      isActive
-                                        ? 'text-teal-800'
-                                        : 'text-slate-900 group-hover:text-teal-800'
-                                    }`}
+                            return (
+                              <li key={chapter.id} className="py-2">
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleDrawerChapterClick(chapter.id)
+                                    }
+                                    aria-current={isActive ? 'page' : undefined}
+                                    className="group flex min-h-[44px] flex-1 items-baseline gap-2.5 rounded-md px-1.5 py-2 text-left transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
                                   >
-                                    {chapter.title}
-                                  </span>
-                                </button>
+                                    <span className="font-mono text-xs tabular-nums text-slate-400 shrink-0">
+                                      {chapterNum}
+                                    </span>
+                                    <span
+                                      className={`text-sm font-medium transition-colors duration-150 ${
+                                        isActive
+                                          ? 'text-teal-800'
+                                          : 'text-slate-900 group-hover:text-teal-800'
+                                      }`}
+                                    >
+                                      {chapter.title}
+                                    </span>
+                                  </button>
 
-                                <button
-                                  type="button"
-                                  onClick={() => toggleChapterExpand(chapter.id)}
-                                  aria-expanded={isExpanded}
-                                  aria-label={`${isExpanded ? 'Collapse' : 'Expand'} sections for ${chapter.title}`}
-                                  className="inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
-                                >
-                                  <ChevronDown
-                                    className={`h-4 w-4 transition-transform duration-150 ${
-                                      isExpanded ? 'rotate-180' : ''
-                                    }`}
-                                    aria-hidden="true"
-                                  />
-                                </button>
-                              </div>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      toggleChapterExpand(chapter.id)
+                                    }
+                                    aria-expanded={isExpanded}
+                                    aria-label={`${isExpanded ? 'Collapse' : 'Expand'} sections for ${chapter.title}`}
+                                    className="inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                                  >
+                                    <ChevronDown
+                                      className={`h-4 w-4 transition-transform duration-150 ${
+                                        isExpanded ? 'rotate-180' : ''
+                                      }`}
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                </div>
 
-                              {isExpanded && (
-                                <ol className="mt-1 ml-7 space-y-0.5">
-                                  {sections.map((section) => (
-                                    <li key={section.id}>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleDrawerSectionClick(
-                                            chapter.id,
-                                            section.id
-                                          )
-                                        }
-                                        className="flex min-h-[36px] w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors duration-150 hover:bg-slate-50 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
-                                      >
-                                        <span className="font-mono tabular-nums text-slate-400 shrink-0">
-                                          {section.number}
-                                        </span>
-                                        <span className="text-slate-600">
-                                          {section.title}
-                                        </span>
-                                      </button>
-                                    </li>
-                                  ))}
-                                </ol>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    )}
+                                {isExpanded && (
+                                  <ol className="mt-1 ml-7 space-y-0.5">
+                                    {sections.map((section) => (
+                                      <li key={section.id}>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleDrawerSectionClick(
+                                              chapter.id,
+                                              section.id
+                                            )
+                                          }
+                                          className="flex min-h-[36px] w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors duration-150 hover:bg-slate-50 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                                        >
+                                          <span className="font-mono tabular-nums text-slate-400 shrink-0">
+                                            {section.number}
+                                          </span>
+                                          <span className="text-slate-600">
+                                            {section.title}
+                                          </span>
+                                        </button>
+                                      </li>
+                                    ))}
+                                  </ol>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      ) : (
+                        <p className="mt-2 pl-3 pr-2 text-xs leading-relaxed text-slate-500">
+                          No chapters added yet.
+                        </p>
+                      ))}
                   </section>
                 );
               })}

@@ -505,6 +505,45 @@ const DIACRITIC_ROWS: DiacriticRow[] = [
   },
 ];
 
+// Concise pronunciation cue displayed below each icon in the compact Cayley quick-lookup grid
+const DIACRITIC_QUICK_CUES: Record<string, string> = {
+  u093e: '“aa” · नाम',
+  u093f: '“i” · दिन',
+  u0940: '“ee” · पानी',
+  u0941: '“u” · कुछ',
+  u0942: '“oo” · फूल',
+  u0947: '“ay” · देश',
+  u0948: '“ai” · है',
+  u094b: '“o” · लोग',
+  u094c: '“au” · कौन',
+  u0901: 'nasal · हाँ',
+  u0902: 'n/m · हिंदी',
+  u0903: '“h” · नमः',
+  u093c: 'z/f · सफ़र',
+  u094d: 'no “a” · क्',
+  u0945: '“a” · बॅग',
+  u0949: '“aw” · कॉफ़ी',
+  u0943: '“ri” · कृष्ण',
+  u0944: '“ree” · पितॄन्',
+  u0962: '“li” · कॢप्त',
+  u0963: 'long ◌ॢ',
+  u0304: 'long · pānī',
+  u0307: 'nasal · ṁ',
+  u0310: 'nasal · ā̐',
+  u0323: 'curl · ṭ ḍ ṇ',
+  u0325: '“ri” · r̥',
+  u0300: 'low · caffè',
+  u0301: '“sh” / café',
+  u0302: 'forêt · pâte',
+  u0303: 'nasal · ñ',
+  u0306: 'short · casă',
+  u0308: 'naïve · über',
+  u030a: '“aw” · å',
+  u030c: 'ch/sh · č š',
+  u0327: '“s” · ç',
+  u0331: 'throat · ḵh',
+};
+
 export interface DiacriticsSchemeProps {
   state?: DiacriticsViewState;
   onStateChange?: Dispatch<SetStateAction<DiacriticsViewState>>;
@@ -546,6 +585,27 @@ export function DiacriticsScheme({
     setViewState((prev) => ({ ...prev, selectedId: prev.selectedId === id ? '' : id }));
   const setQuery = (q: string) =>
     setViewState((prev) => ({ ...prev, query: q }));
+
+  const jumpToRow = (id: string) => {
+    setViewState((prev) => ({ ...prev, selectedId: id }));
+    const rowEl = document.getElementById(`diacritic-row-${id}`);
+    if (rowEl) {
+      rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  const quickSections = useMemo(() => {
+    const groups: Array<{ title: string; items: DiacriticRow[] }> = [];
+    for (const row of filteredRows) {
+      const last = groups[groups.length - 1];
+      if (!last || last.title !== row.section) {
+        groups.push({ title: row.section, items: [row] });
+      } else {
+        last.items.push(row);
+      }
+    }
+    return groups;
+  }, [filteredRows]);
 
   const hindiCount = DIACRITIC_ROWS.filter((r) => r.scope === 'hindi').length;
   const worldCount = DIACRITIC_ROWS.filter((r) => r.scope === 'world').length;
@@ -641,10 +701,64 @@ export function DiacriticsScheme({
         </div>
       </div>
 
-      {/* Spreadsheet / Excel-Style Bordered Table */}
-      <div className="mt-5 overflow-hidden rounded-xl border border-slate-300 bg-white print:rounded-none">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+      {/* Compact Cayley-Style Quick-Lookup Grid */}
+      {quickSections.length > 0 && (
+        <div className="mt-5">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-[11px] font-semibold tracking-wide text-slate-600 uppercase">
+              Quick-Lookup Grid (Icon &amp; Pronunciation)
+            </p>
+            <p className="text-[11px] text-slate-500 print:hidden">
+              Click any cell to jump to its full entry below
+            </p>
+          </div>
+
+          <div className="overflow-hidden rounded-xl border-t border-l border-slate-300 bg-white print:rounded-none">
+            {quickSections.map((group) => (
+              <div key={`quick-${group.title}`}>
+                <div className="border-r border-b border-slate-200 bg-slate-100/80 px-2.5 py-1 text-[10.5px] font-semibold tracking-wide text-slate-600">
+                  {group.title}
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9">
+                  {group.items.map((row) => {
+                    const isSelected = selectedId === row.id;
+                    return (
+                      <button
+                        key={`cell-${row.id}`}
+                        type="button"
+                        onClick={() => jumpToRow(row.id)}
+                        aria-label={`${row.commonName} (${row.code}): ${DIACRITIC_QUICK_CUES[row.id] ?? ''}`}
+                        aria-pressed={isSelected}
+                        className={`flex min-h-[68px] flex-col items-center justify-center gap-1 border-r border-b border-slate-200 px-1.5 py-2 text-center transition-colors duration-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700 ${
+                          isSelected
+                            ? 'bg-teal-50/90 print:bg-white'
+                            : 'bg-white hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="font-devanagari text-xl leading-none font-medium text-teal-900">
+                          {row.mark}
+                        </span>
+                        <span className="font-devanagari text-[10px] leading-tight text-slate-600">
+                          {DIACRITIC_QUICK_CUES[row.id] ?? row.commonName}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Spreadsheet / Excel-Style Bordered Detailed Table */}
+      <div className="mt-6">
+        <p className="mb-2 text-[11px] font-semibold tracking-wide text-slate-600 uppercase">
+          Detailed Reference List
+        </p>
+        <div className="overflow-hidden rounded-xl border border-slate-300 bg-white print:rounded-none">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[780px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-slate-300 bg-slate-100 text-[11px] font-semibold text-slate-700">
                 <th className="w-[84px] border-r border-slate-200 px-3 py-2.5 whitespace-nowrap">
@@ -691,8 +805,9 @@ export function DiacriticsScheme({
                         </tr>
                       )}
                       <tr
+                        id={`diacritic-row-${row.id}`}
                         onClick={() => setSelectedId(row.id)}
-                        className={`cursor-pointer transition-colors duration-100 ${
+                        className={`scroll-mt-24 cursor-pointer transition-colors duration-100 ${
                           isSelected
                             ? 'bg-teal-50/90 print:bg-white'
                             : idx % 2 === 1
@@ -746,6 +861,7 @@ export function DiacriticsScheme({
               )}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </figure>
